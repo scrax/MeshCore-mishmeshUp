@@ -164,6 +164,16 @@ public:
     uint32_t seq;
     bool     replied;
   };
+  // [mishmesh] Remote Bot trace request state. One in-flight trace is
+  // enough for the chat bot; the result is returned to the DM sender or channel.
+  struct BotTraceState {
+    bool     pending;
+    bool     channel;
+    uint8_t  channel_idx;
+    uint8_t  pubkey[PUB_KEY_SIZE];
+    uint32_t tag;
+    uint32_t started_ms;
+  };
   const TelemetryLatch& uiLastTelemetry() const { return _ui_telemetry; }
   const PingLatch& uiLastPing() const { return _ui_ping; }
   // [mishmesh] Admin CLI command to a server contact. The reply is not kept here:
@@ -462,6 +472,9 @@ private:
   void logRx(mesh::Packet* pkt, int len, float score) override;
   bool mishmeshSendTextImpl(const mishmesh::ConvoKey& k, const char* text,
                             uint32_t* senderTimeOut);  // send body, scope-agnostic
+  void mishmeshQueueCompanionMessage(const mishmesh::ConvoKey& k,
+                                     uint32_t timestamp,
+                                     const char* text);
   // [/mishmesh]
 
   TransportKey send_scope;
