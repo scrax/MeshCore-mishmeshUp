@@ -5,6 +5,11 @@
 #include <mishmesh/core/AppletStorage.h>
 #include <mishmesh/core/InputEvent.h>
 
+// GPS navigation features (NavigateApplet, list distances). OLED builds only.
+#ifndef MISHMESH_GPS_NAV
+#define MISHMESH_GPS_NAV 0
+#endif
+
 namespace mishmesh {
 
 class Canvas;
