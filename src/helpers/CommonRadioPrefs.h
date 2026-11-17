@@ -1,15 +1,18 @@
 #pragma once
 #include "ConfigSerializer.h"
 #include "KeyValueStore.h"
+#include "RXPowerSaving.h"
 
 class CommonRadioPrefs : public ConfigSerializer, public KeyValueStore {
   bool _is_dirty = false;
+  RxPowerSavingConfig* _rxps_config = nullptr;
 protected:
   CommonRadioPrefs() { }
 public:
   void markDirty() { _is_dirty = true; }
   void clearDirty() { _is_dirty = false; }
   bool isDirty() const { return _is_dirty; }
+  void setRxpsConfig(RxPowerSavingConfig* c) { _rxps_config = c; }
 
   virtual float getFreq() const = 0;
   virtual void setFreq(float f) = 0;

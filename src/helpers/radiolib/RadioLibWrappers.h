@@ -2,6 +2,8 @@
 
 #include <Mesh.h>
 #include <RadioLib.h>
+#include "RXPowerSaving.h"
+#include <RadioLib.h>   // for startReceiveDutyCycle
 
 #ifdef USE_CC310_HW_CRYPTO
 #include <Adafruit_nRFCrypto.h>
@@ -11,7 +13,7 @@ struct PacketMillis {
   uint32_t payloadMillis;   // header-valid   -> rx-done deadline
 };
 
-class RadioLibWrapper : public mesh::Radio {
+class RadioLibWrapper : public mesh::Radio, public RxPowerSavingControl {
 protected:
   PhysicalLayer* _radio;
   mesh::MainBoard* _board;
@@ -21,6 +23,15 @@ protected:
   uint16_t _num_floor_samples;
   int32_t _floor_sample_sum;
   uint8_t _preamble_sf;
+
+  RxPowerSavingArmRetryState _rx_ps_arm_retry;
+  bool _rx_ps_enabled = false;
+  bool _rx_ps_armed = false;
+  bool _rx_ps_config_error = false;
+  uint32_t _rx_ps_rx_us = 0;
+  uint32_t _rx_ps_sleep_us = 0;
+  int16_t _rx_ps_last_error = 0;
+
 
   void idle();
   void startRecv();
@@ -46,6 +57,12 @@ public:
 
     return isChannelActive();
   }
+
+  virtual bool supportsRxPowerSaving() const { return false; }
+  void setRxPowerSavingConfigError(bool invalid) override { _rx_ps_config_error = invalid; }
+  bool setRxPowerSaving(bool enabled, uint32_t rx_us, uint32_t sleep_us) override;
+  RxPowerSavingStatus getRxPowerSavingStatus() const override;
+  bool isRxPowerSavingCalibrationActive() const override { return false; }
 
   virtual void setParams(float freq, float bw, uint8_t sf, uint8_t cr) = 0;
   uint32_t getRngSeed();

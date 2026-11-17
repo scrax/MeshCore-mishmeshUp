@@ -1,6 +1,7 @@
 
 #define RADIOLIB_STATIC_ONLY 1
 #include "RadioLibWrappers.h"
+#include "RXPowerSaving.h"
 
 #define STATE_IDLE       0
 #define STATE_RX         1
@@ -45,6 +46,26 @@ void RadioLibWrapper::begin() {
 
 uint32_t RadioLibWrapper::getRngSeed() {
   return _radio->random(0x7FFFFFFF);
+}
+
+bool RadioLibWrapper::setRxPowerSaving(bool enabled, uint32_t rx_us, uint32_t sleep_us) {
+  if (enabled && !isValidRxPowerSavingPeriod(rx_us)) return false;
+  _rx_ps_enabled = enabled;
+  _rx_ps_rx_us = rx_us;
+  _rx_ps_sleep_us = sleep_us;
+  _rx_ps_last_error = 0;
+  return true;
+}
+
+RxPowerSavingStatus RadioLibWrapper::getRxPowerSavingStatus() const {
+  RxPowerSavingStatus s;
+  s.supported = supportsRxPowerSaving();
+  s.armed = _rx_ps_armed;
+  s.last_error = _rx_ps_last_error;
+  s.arm_failures = 0;
+  s.effective_rx_us = _rx_ps_rx_us;
+  s.effective_sleep_us = _rx_ps_sleep_us;
+  return s;
 }
 
 void RadioLibWrapper::setTxPower(int8_t dbm) {
@@ -113,8 +134,20 @@ void RadioLibWrapper::startRecv() {
   #if defined(USE_LR2021)
   _radio->standby(); // without this LR2021 can throw -706 when calling startReceive after hardware CAD when side detectors are enabled
   #endif
-  int err = _radio->startReceive();
-  if (err == RADIOLIB_ERR_NONE) {
+  int16_t err;
+  if (_rx_ps_enabled) {
+    err = ((SX126x*)_radio)->startReceiveDutyCycle(
+        _rx_ps_rx_us, _rx_ps_sleep_us,
+        RADIOLIB_IRQ_RX_DEFAULT_FLAGS | (1UL << RADIOLIB_IRQ_PREAMBLE_DETECTED),
+        (1UL << RADIOLIB_IRQ_RX_DONE) | (1UL << RADIOLIB_IRQ_TIMEOUT) |
+        (1UL << RADIOLIB_IRQ_CRC_ERR) | (1UL << RADIOLIB_IRQ_HEADER_ERR));
+    _rx_ps_armed = (err == RADIOLIB_ERR_NONE);
+    if (!_rx_ps_armed) _rx_ps_last_error = err;
+  } else {
+    _rx_ps_armed = false;
+    err = _radio->startReceive();
+  }
+    if (err == RADIOLIB_ERR_NONE) {
     state = STATE_RX;
   } else {
     MESH_DEBUG_PRINTLN("RadioLibWrapper: error: startReceive(%d)", err);
@@ -127,6 +160,10 @@ bool RadioLibWrapper::isInRecvMode() const {
 
 int RadioLibWrapper::recvRaw(uint8_t* bytes, int sz) {
   int len = 0;
+  if (_rx_ps_armed) {
+    _radio->standby();
+    _rx_ps_armed = false;
+  }   
   if (state & STATE_INT_READY) {
     len = _radio->getPacketLength();
     if (len > 0) {

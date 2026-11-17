@@ -2,6 +2,7 @@
 #include "TxtDataHelpers.h"
 #include "Utils.h"
 #include "target.h"
+#include "radiolib/RXPowerSavingCLI.h"
 
 bool CommonRadioPrefs::getByKey(const char* key, char* value, size_t max_len) {
   if (strcmp(key, "fem_rxgain") == 0) {
@@ -12,8 +13,20 @@ bool CommonRadioPrefs::getByKey(const char* key, char* value, size_t max_len) {
     snprintf(value, max_len, "%d", (uint32_t)getFEMTxGain());
     return true;
   }
+  // ADD:
+  if (strcmp(key, "radio.rxps") == 0) {
+    if (!_rxps_config) { snprintf(value, max_len, "ERROR: not configured"); return true; }
+    auto* ctrl = static_cast<RxPowerSavingControl*>(&radio_driver);
+    uint8_t sf = (uint8_t)getSpreadFactor();
+    float bw = getBandwidth();
+    normalizeRxPowerSavingConfig(_rxps_config, sf, bw,
+        rxPowerSavingCaptureCost(ctrl), rxPowerSavingTransition(ctrl));
+    RXPowerSavingCLI::get(_rxps_config, ctrl, sf, bw, value, max_len);
+    return true;
+  }
   return false;
 }
+
 bool CommonRadioPrefs::setByKey(const char* key, const char* value) {
   if (strcmp(key, "fem_rxgain") == 0) {
     setFEMRxGain(atoi(value));
@@ -23,6 +36,16 @@ bool CommonRadioPrefs::setByKey(const char* key, const char* value) {
   if (strcmp(key, "fem_txgain") == 0) {
     setFEMTxGain(atoi(value));
     markDirty();
+    return true;
+  }
+  // ADD:
+  if (strcmp(key, "radio.rxps") == 0) {
+    if (!_rxps_config) return false;
+    auto* ctrl = static_cast<RxPowerSavingControl*>(&radio_driver);
+    char reply[160] = {0};
+    if (RXPowerSavingCLI::set(value, (uint8_t)getSpreadFactor(), getBandwidth(),
+        _rxps_config, ctrl, reply, sizeof(reply)))
+      markDirty();
     return true;
   }
   return false;
@@ -157,6 +180,27 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     } else {
       strcpy(reply, "Error, must be 0-20");
     }
+    return true;
+  }
+
+  if (strcmp(command, "get radio.rxps") == 0) {
+    if (!_rxps_config) { strcpy(reply, "ERROR: rxps not configured"); return true; }
+    auto* ctrl = static_cast<RxPowerSavingControl*>(&radio_driver);
+    uint8_t sf = (uint8_t)getSpreadFactor();
+    float bw = getBandwidth();
+    normalizeRxPowerSavingConfig(_rxps_config, sf, bw,
+        rxPowerSavingCaptureCost(ctrl), rxPowerSavingTransition(ctrl));
+    RXPowerSavingCLI::get(_rxps_config, ctrl, sf, bw, reply, 160);
+    return true;
+  }
+
+  if (memcmp(command, "set radio.rxps ", 15) == 0) {
+    if (!_rxps_config) { strcpy(reply, "ERROR: rxps not configured"); return true; }
+    auto* ctrl = static_cast<RxPowerSavingControl*>(&radio_driver);
+    if (RXPowerSavingCLI::set(command + 15,
+        (uint8_t)getSpreadFactor(), getBandwidth(),
+        _rxps_config, ctrl, reply, 160))
+      markDirty();
     return true;
   }
 

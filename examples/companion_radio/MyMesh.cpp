@@ -5,6 +5,9 @@
 #include <WiFi.h>
 #endif
 #include <Mesh.h>
+// from EasySkyMesh
+#include "RXPowerSavingCLI.h"
+// from EasySkyMesh
 // [mishmesh]
 #include <ed_25519.h>
 // [/mishmesh]
@@ -1581,10 +1584,18 @@ void MyMesh::begin() {
   {
     TransportKeyStore temp;
     TransportKey key;
+    RxPowerSavingConfig rxps;
     temp.getAutoKeyFor(0, "#" DEFAULT_FLOOD_SCOPE_NAME, key);
     memcpy(_prefs.default_scope_key, key.key, sizeof(key.key));
   }
 #endif
+
+  // from EasySkyMesh
+  _prefs.rxps.enabled = 1;
+  _prefs.rxps.level = 6;
+  _prefs.rxps.preamble = 16;   
+  _prefs.getRadioPrefs()->setRxpsConfig(&_prefs.rxps);
+  // from EasySkyMesh
 
   // load persisted prefs
   _store->loadPrefs(_prefs);
