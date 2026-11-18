@@ -40,7 +40,7 @@ UtilityApplet& utilityApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&utilityApplet(), Placement::AppMenu, "Utility", 2,
+MISHMESH_REGISTER_APPLET_ICON(&utilityApplet(), Placement::AppMenu, "Utility", 3,
                               (uint16_t)Icon::Chip);
 
 }  // namespace mishmesh

@@ -681,7 +681,7 @@ ClockApplet& clockApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&clockApplet(), Placement::AppMenu, "Clock", 5,
+MISHMESH_REGISTER_APPLET_ICON(&clockApplet(), Placement::UtilityMenu, "Clock", 4,
                               (uint16_t)Icon::Clock);
 
 }  // namespace mishmesh

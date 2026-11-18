@@ -98,7 +98,7 @@ GpsApplet& gpsApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&gpsApplet(), Placement::UtilityMenu, "GPS", 1,
+MISHMESH_REGISTER_APPLET_ICON(&gpsApplet(), Placement::PositioningMenu, "GPS", 1,
                               (uint16_t)Icon::Gps);
 
 }  // namespace mishmesh

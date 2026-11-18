@@ -115,7 +115,7 @@ LiveShareApplet& liveShareApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&liveShareApplet(), Placement::UtilityMenu, "Share loc", 6,
+MISHMESH_REGISTER_APPLET_ICON(&liveShareApplet(), Placement::PositioningMenu, "Share loc", 5,
                               (uint16_t)Icon::Gps);
 
 }  // namespace mishmesh

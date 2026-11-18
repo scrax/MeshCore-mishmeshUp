@@ -10,6 +10,7 @@ enum class Placement : uint8_t {
   AppMenu,      // appears in the app menu
   LaunchOnly,   // launched programmatically, not listed
   UtilityMenu,  // appears in the Utility submenu (mishmesh/applets/UtilityApplet), not the top-level app menu
+  PositioningMenu, // appears in the Positioning submenu
 };
 
 struct AppletRegistration {

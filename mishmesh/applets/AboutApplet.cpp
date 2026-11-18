@@ -83,7 +83,7 @@ AboutApplet& aboutApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&aboutApplet(), Placement::AppMenu, "About", 12,
+MISHMESH_REGISTER_APPLET_ICON(&aboutApplet(), Placement::AppMenu, "About", 5,
                               (uint16_t)Icon::Coffee);   // coffee cup = support; last in the menu
 
 }  // namespace mishmesh

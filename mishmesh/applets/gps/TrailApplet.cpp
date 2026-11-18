@@ -114,7 +114,7 @@ TrailApplet& trailApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&trailApplet(), Placement::UtilityMenu, "Trail", 5,
+MISHMESH_REGISTER_APPLET_ICON(&trailApplet(), Placement::PositioningMenu, "Trail", 4,
                               (uint16_t)Icon::Gps);
 
 }  // namespace mishmesh

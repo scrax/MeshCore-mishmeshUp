@@ -51,7 +51,7 @@ void Game2048Applet::onStop() {
 }
 
 static Game2048Applet s_game2048;
-MISHMESH_REGISTER_APPLET_ICON(&s_game2048, ::mishmesh::Placement::AppMenu,
+MISHMESH_REGISTER_APPLET_ICON(&s_game2048, ::mishmesh::Placement::UtilityMenu,
                               "2048", 8, (uint16_t)::mishmesh::Icon::Grid);
 
 }  // namespace mishmesh

@@ -130,7 +130,7 @@ bool AdvertApplet::onInput(InputEvent ev) {
 }
 
 static AdvertApplet s_advert;
-MISHMESH_REGISTER_APPLET_ICON(&s_advert, ::mishmesh::Placement::AppMenu,
-                              "Advert", 3, (uint16_t)::mishmesh::Icon::Radio);
+MISHMESH_REGISTER_APPLET_ICON(&s_advert, ::mishmesh::Placement::UtilityMenu,
+                              "Advert", 1, (uint16_t)::mishmesh::Icon::Radio);
 
 }  // namespace mishmesh

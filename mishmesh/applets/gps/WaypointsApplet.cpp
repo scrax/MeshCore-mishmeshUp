@@ -199,7 +199,7 @@ WaypointsApplet& waypointsApplet() {
 // Order 4: last in the Utility menu. GPS is 1 and Airtime/Noise Floor hold 2/3; a
 // tie at 1 would sort by static-init order, and renumbering them would touch the
 // e-ink build's data.
-MISHMESH_REGISTER_APPLET_ICON(&waypointsApplet(), Placement::UtilityMenu, "Waypoints", 4,
+MISHMESH_REGISTER_APPLET_ICON(&waypointsApplet(), Placement::PositioningMenu, "Waypoints", 3,
                               (uint16_t)Icon::Gps);
 
 }  // namespace mishmesh

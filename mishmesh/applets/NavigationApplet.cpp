@@ -342,7 +342,7 @@ NavigationApplet& navigationApplet() {
 void registerNavigationApplet() {
   static AppletRegistration reg = {
       &navigationApplet(), "Navigation", (uint16_t)::mishmesh::Icon::Gps,
-      ::mishmesh::Placement::AppMenu, 8, nullptr};
+      ::mishmesh::Placement::PositioningMenu, 8, nullptr};
   static bool registered = false;
   if (!registered) {
     ::mishmesh::registerApplet(&reg);
