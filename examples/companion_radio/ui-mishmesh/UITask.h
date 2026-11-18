@@ -214,6 +214,7 @@ public:
   uint32_t epochSeconds() const override;
   bool systemStats(mishmesh::SystemStats& out) const override;
   bool airtimeStats(mishmesh::AirtimeStats& out) const override;
+  int16_t noiseFloorDbm() const override { return (int16_t)radio_driver.getNoiseFloor(); }
   void factoryReset(bool keepIdentity) override { the_mesh.uiFactoryReset(keepIdentity); }
   void selfPublicKeyHex(char* out, size_t cap, int bytes) const override {
     if (!out || !cap) return;

@@ -179,6 +179,12 @@ struct AppServices {
   // Radio airtime / duty-cycle usage for the Airtime applet. Returns false if
   // unavailable. Default keeps the framework companion-agnostic.
   virtual bool airtimeStats(AirtimeStats& out) const { (void)out; return false; }
+  // Live LoRa radio noise floor (ambient channel noise, not tied to any
+  // received packet), in dBm. Cheap/synchronous - read straight off the
+  // radio driver each call, unlike the async repeater-status noise floor.
+  // INT16_MIN = unavailable/unsupported. Default keeps the framework
+  // companion-agnostic.
+  virtual int16_t noiseFloorDbm() const { return INT16_MIN; }
   // Wipe all persisted state (settings, contacts, channels, messages) and reboot.
   // keepIdentity preserves the node keypair; false yields a fresh key on boot. Does
   // not return. Default no-op keeps the framework companion-agnostic.
