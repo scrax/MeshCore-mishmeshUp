@@ -137,6 +137,18 @@ struct AppServices {
   // so a stale last fix never shows. Satellites: 0 = none/unknown.
   virtual bool gpsHasFix() const { return false; }
   virtual int  gpsSatellites() const { return 0; }
+  // Speed over ground (km/h), course/heading (degrees clockwise from North,
+  // 0-359) and altitude (m) - meaningful only while gpsHasFix(). Defaults
+  // keep the framework companion-agnostic (unsupported).
+  virtual float gpsSpeedKmh()   const { return 0.0f; }
+  virtual int   gpsHeadingDeg() const { return 0; }
+  virtual float gpsAltitudeM()  const { return 0.0f; }
+  // Coordinates in degrees (+north/+east), also valid only while gpsHasFix().
+  virtual float gpsLatitude()  const { return 0.0f; }
+  virtual float gpsLongitude() const { return 0.0f; }
+  // Same fix as degrees * 1e6 (MeshCore's int32 form, full precision - a float
+  // degree loses ~0.5 m). Returns false, leaving the outputs alone, without a fix.
+  virtual bool gpsPosition1e6(int32_t& lat, int32_t& lon) const { (void)lat; (void)lon; return false; }
   // Screen auto-off timeout, as an index into the mishmesh SCREEN_SLEEP options
   // (mishmesh/core/ScreenSleep.h). Default index 1 = 30s. The adapter persists
   // it to NodePrefs and applies it live to the AppletHost.

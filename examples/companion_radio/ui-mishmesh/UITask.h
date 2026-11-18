@@ -479,7 +479,32 @@ public:
     LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
     return (lp && gpsEnabled()) ? (int)lp->satellitesCount() : 0;
   }
-
+  float gpsSpeedKmh() const override {
+    LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
+    if (!lp || !gpsEnabled()) return 0.0f;
+    return (float)lp->getSpeed() * 0.001f * 1.852f;   // thousandths of a knot -> km/h
+  }
+  int gpsHeadingDeg() const override {
+    LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
+    if (!lp || !gpsEnabled()) return 0;
+    return (int)(lp->getCourse() / 1000);   // thousandths of a degree -> degrees
+  }
+  float gpsAltitudeM() const override {
+    LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
+    if (!lp || !gpsEnabled()) return 0.0f;
+    return (float)lp->getAltitude() * 0.001f;   // mm -> m
+  }
+  float gpsLatitude() const override {
+    LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
+    if (!lp || !gpsEnabled()) return 0.0f;
+    return (float)lp->getLatitude() * 0.000001f;   // millionths of a degree -> degrees
+  }
+  float gpsLongitude() const override {
+    LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
+    if (!lp || !gpsEnabled()) return 0.0f;
+    return (float)lp->getLongitude() * 0.000001f;
+  }
+ 
   // mishmesh::ContactsService
   int  countByKind(mishmesh::ContactKind k) const override;
   bool getByKind(mishmesh::ContactKind k, int index, mishmesh::ContactView& out) const override;
