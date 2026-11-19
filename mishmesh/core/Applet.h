@@ -17,6 +17,7 @@ class AppletHost;
 struct ContactsService;   // mishmesh/core/ContactsService.h
 namespace sound { class SoundEngine; }
 class AirtimeHistory;     // mishmesh/core/AirtimeHistory.h
+class BatteryHistory;     // mishmesh/core/BatteryHistory.h
 
 // Snapshot of device health for the System stats screen. Plain integers so the
 // framework stays free of companion/platform types. 0 (or nullptr) means
@@ -51,6 +52,15 @@ struct AirtimeStats {
   uint32_t recvFlood    = 0;
   uint32_t recvDirect   = 0;
   const AirtimeHistory* history = nullptr;
+};
+
+// Battery voltage for the Battery applet. currentMv is a fresh, live
+// (unsmoothed) reading; history (may be null) is the persisted 24h ring
+// (sampled/saved in the background regardless of which applet is open) the
+// chart reads. 0 fields render as "--".
+struct BatteryStats {
+  uint16_t currentMv = 0;
+  const BatteryHistory* history = nullptr;
 };
 
 // LoRa radio configuration surfaced to the on-device UI. Units match NodePrefs:
@@ -211,6 +221,9 @@ struct AppServices {
   // Radio airtime / duty-cycle usage for the Airtime applet. Returns false if
   // unavailable. Default keeps the framework companion-agnostic.
   virtual bool airtimeStats(AirtimeStats& out) const { (void)out; return false; }
+  // Battery voltage history for the Battery applet. Returns false if
+  // unavailable. Default keeps the framework companion-agnostic.
+  virtual bool batteryHistory(BatteryStats& out) const { (void)out; return false; }
   // Live LoRa radio noise floor (ambient channel noise, not tied to any
   // received packet), in dBm. Cheap/synchronous - read straight off the
   // radio driver each call, unlike the async repeater-status noise floor.

@@ -40,6 +40,7 @@
 #include <mishmesh/sound/SoundEngine.h>
 #include <mishmesh/sound/Sounds.h>
 #include <mishmesh/core/AirtimeHistory.h>
+#include <mishmesh/core/BatteryHistory.h>
 #include <mishmesh/core/ContactsFullLatch.h>
 #include <mishmesh/core/CliReplyRing.h>
 #include <mishmesh/applets/ContactsFullApplet.h>
@@ -169,6 +170,10 @@ class UITask : public AbstractUITask, public mishmesh::AppServices, public mishm
   // Per-minute airtime history for the Airtime applet. Sampled in loop() from the
   // Dispatcher's cumulative counters so it accrues even while the screen is off.
   mishmesh::AirtimeHistory _airtime;
+  
+  // battery history from Edo
+  mishmesh::BatteryHistory _batteryHistory;
+  uint32_t _battHistAt = 0;
 
   // One-shot "contacts full" latch; fed live counts in loop(). Fires the banner on
   // the not-full -> full transition when overwrite is off and the alert is enabled.
@@ -232,6 +237,11 @@ public:
   uint32_t epochSeconds() const override;
   bool systemStats(mishmesh::SystemStats& out) const override;
   bool airtimeStats(mishmesh::AirtimeStats& out) const override;
+  bool batteryHistory(mishmesh::BatteryStats& out) const override {
+    out.currentMv = batteryMillivoltsLive();
+    out.history = &_batteryHistory;
+    return true;
+  }
   int16_t noiseFloorDbm() const override { return (int16_t)radio_driver.getNoiseFloor(); }
   void factoryReset(bool keepIdentity) override { the_mesh.uiFactoryReset(keepIdentity); }
   void selfPublicKeyHex(char* out, size_t cap, int bytes) const override {
