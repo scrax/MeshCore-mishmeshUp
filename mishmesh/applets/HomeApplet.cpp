@@ -3,6 +3,7 @@
 #include <mishmesh/applets/gps/LiveShare.h>
 #endif
 #include <mishmesh/applets/HomeApplet.h>
+#include <mishmesh/applets/PositioningApplet.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/AppletRegistry.h>
 #include <mishmesh/core/Canvas.h>
@@ -281,6 +282,9 @@ bool HomeApplet::onInput(InputEvent ev) {
   switch (ev) {
     case InputEvent::Select:
       if (_menu && _host) { _host->push(_menu); return true; }
+      return false;
+    case InputEvent::NavUp:  // for now fixed, but should be user selectable
+      if (_host) { _host->push(&positioningApplet()); return true; }
       return false;
     case InputEvent::NavDown:
       _drawer.open();

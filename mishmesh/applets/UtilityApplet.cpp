@@ -41,6 +41,6 @@ UtilityApplet& utilityApplet() {
 }
 
 MISHMESH_REGISTER_APPLET_ICON(&utilityApplet(), Placement::AppMenu, "Utility", 3,
-                              (uint16_t)Icon::Chip);
+                              (uint16_t)Icon::Wrench);
 
 }  // namespace mishmesh

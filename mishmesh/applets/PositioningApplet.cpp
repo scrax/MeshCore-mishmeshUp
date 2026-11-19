@@ -41,6 +41,6 @@ PositioningApplet& positioningApplet() {
 }
 
 MISHMESH_REGISTER_APPLET_ICON(&positioningApplet(), Placement::AppMenu, "Positioning", 2,
-                              (uint16_t)Icon::Chip);
+                              (uint16_t)Icon::Pin);
 
 }  // namespace mishmesh

@@ -59,6 +59,9 @@ enum class Icon : uint16_t {
   Sliders     = 0xE027,   // experimental settings group
   Tomato      = 0xE028,   // pomodoro tab + focus-phase mark
   Lock        = 0xE029,   // screen lock engaged (sleep-face status strip)
+  Pin         = 0xE02A,   // Positioning sub menu
+  Wrench      = 0xE02B,   // Utility submenu
+  Gamepad     = 0xE02C,   // Dino game
 };
 
 }  // namespace mishmesh
