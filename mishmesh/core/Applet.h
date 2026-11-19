@@ -62,6 +62,8 @@ struct RadioConfig {
   uint8_t cr;           // 5..8
   int8_t  txPowerDbm;   // -9..txPowerMax()
   bool    repeater;     // off-grid repeat mode (client_repeat); applied with the rest
+  bool rxps_enabled; // exposed some powersaving settings
+  bool rxgain_enabled; // exposed some powersaving settings
 };
 
 // Measured output of a board with an external PA after the LoRa chip: deciDbm[i]
@@ -121,10 +123,10 @@ struct AppServices {
   virtual void setNotifyTone(bool channel, uint8_t encoded) { (void)channel; (void)encoded; }
   // Off-Grid: toggle radio to a user-selected frequency with client repeat.
   // Defaults keep the framework companion-agnostic (off, not settable).
-  virtual bool isOffGrid() const { return false; }
-  virtual void toggleOffGrid() {}
-  virtual float offgridFreq() const { return 0; }
-  virtual void setOffgridFreq(float) {}
+  virtual bool rxpsEnabled() const { return true; }
+  virtual void setRxpsEnabled(bool) {}
+  virtual bool rxgainEnabled() const { return true; }
+  virtual void setRxgainEnabled(bool) {}
   // On-device radio configuration. Defaults keep the framework companion-agnostic;
   // the adapter (UITask) overrides these to read/write NodePrefs and apply live.
   virtual bool   radioConfig(RadioConfig& out) const { (void)out; return false; }

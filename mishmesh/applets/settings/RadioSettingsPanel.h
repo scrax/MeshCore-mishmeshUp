@@ -35,7 +35,7 @@ private:
     const RadioConfig* cfg = nullptr;
     const AppServices* app = nullptr;
     mutable char vbuf[24];
-    enum Row : int { Preset, Freq, Bw, Sf, Cr, Tx, Repeater, ROW_COUNT };
+    enum Row : int { Preset, Freq, Bw, Sf, Cr, Tx, Repeater, RxPS, RxGain, ROW_COUNT };
     int count() const override { return ROW_COUNT; }
     const char* label(int i) const override;
     const char* value(int i) const override;
@@ -47,7 +47,7 @@ private:
   void editFrequency();
   void editTxPower();
 
-  RadioConfig  _staged{915.0f, 250.0f, 10, 5, 20, false};
+  RadioConfig  _staged{915.0f, 250.0f, 10, 5, 20, false, true, true};
   bool         _dirty = false;
   AppServices* _app = nullptr;
   AppletHost*  _host = nullptr;

@@ -83,11 +83,6 @@ public:
   uint8_t date_format = 0;       // mishmesh::DateFormat: 0=DMY, 1=MDY, 2=YMD
   uint8_t screen_sleep = 0;      // mishmesh screen auto-off; 0=unset(=30s), else option index+1 (see ScreenSleep.h)
   float   repeat_saved_freq = 0; // pre-repeat frequency (MHz) to restore when off-grid repeat is disabled; 0 = none
-  float   offgrid_freq = 869.6180f;  // off-grid freq (MHz), user-selectable (was 869.4625f now it cheats for test)
-  float   offgrid_saved_bw = 0;      // pre-offgrid BW to restore
-  uint8_t offgrid_saved_sf = 0;      // pre-offgrid SF to restore
-  uint8_t offgrid_saved_cr = 0;      // pre-offgrid CR to restore   
-  uint8_t offgrid_active = 0;         // 1 = off-grid mode on
   uint8_t ble_enabled = 1;       // serial/BLE link enabled across reboots; 0 = off, else on (default on)
   uint8_t contacts_full_notify = 1; // mishmesh "contacts full" alert; 0 = off, else on (default on)
   int8_t  tz_city_index = -1;    // WorldClock city index (DST source of truth); -1 = custom/fixed (use tz_quarter_hours)

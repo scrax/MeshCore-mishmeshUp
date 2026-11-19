@@ -215,10 +215,10 @@ public:
   void uiPersistContacts();
   // [mishmesh] 
   // Off-Grid
-  bool isOffGrid() const { return _prefs.offgrid_active; }
-  void toggleOffGrid();
-  float offgridFreq() const { return _prefs.offgrid_freq; }
-  void setOffgridFreq(float f) { _prefs.offgrid_freq = f; savePrefs(); }
+  bool uiRxpsEnabled() const { return _prefs.rxps.enabled != 0; }
+  void uiSetRxpsEnabled(bool on) { _prefs.rxps.enabled = on ? 1 : 0; savePrefs(); }
+  bool uiRxgainEnabled() const { return _prefs.radio_fem_rxgain != 0; }
+  void uiSetRxgainEnabled(bool on) { _prefs.radio_fem_rxgain = on ? 1 : 0; savePrefs(); uiApplyRadioParams(); }
   // apply current _prefs radio params to the driver live (no reboot),
   // mirroring CMD_SET_RADIO_PARAMS/CMD_SET_RADIO_TX_POWER. Defined in MyMesh.cpp
   // where radio_driver + MAX_LORA_TX_POWER are in scope.

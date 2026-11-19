@@ -223,10 +223,10 @@ public:
   static void drawBootSplash(DisplayDriver* disp);
 
   // mishmesh::AppServices
-  bool isOffGrid() const override { return the_mesh.isOffGrid(); }
-  void toggleOffGrid() override { the_mesh.toggleOffGrid(); }
-  float offgridFreq() const override { return the_mesh.offgridFreq(); }
-  void setOffgridFreq(float f) override { the_mesh.setOffgridFreq(f); }
+  bool rxpsEnabled() const override { return the_mesh.uiRxpsEnabled(); }
+  void setRxpsEnabled(bool on) override { the_mesh.uiSetRxpsEnabled(on); }
+  bool rxgainEnabled() const override { return the_mesh.uiRxgainEnabled(); }
+  void setRxgainEnabled(bool on) override { the_mesh.uiSetRxgainEnabled(on); }
   const char* nodeName() const override { return _node_prefs ? _node_prefs->node_name : ""; }
   uint16_t batteryMillivolts() const override;
   uint32_t epochSeconds() const override;

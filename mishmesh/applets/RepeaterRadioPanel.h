@@ -64,7 +64,7 @@ private:
   AppServices*     _app = nullptr;
   uint8_t  _pub[6] = {0};
   char     _name[32] = {0};
-  RadioConfig _cfg{915.0f, 250.0f, 10, 5, 20, false};
+  RadioConfig _cfg{915.0f, 250.0f, 10, 5, 20, false, true, true};
   StatusBar _bar;
   bool     _radioDirty = false, _txDirty = false;
   bool     _rebootNote = false, _saveFailed = false;

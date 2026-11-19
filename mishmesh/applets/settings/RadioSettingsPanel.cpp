@@ -20,6 +20,9 @@ const char* RadioSettingsPanel::Model::label(int i) const {
     case 3: return "Spreading factor";
     case 4: return "Coding rate";
     case 5: return "Transmit power";
+    case 6: return "Repeater";
+    case 7: return "RX Power Save";
+    case 8: return "RX Boosted Gain";
     default: return "Repeater";
   }
 }
@@ -31,10 +34,15 @@ const char* RadioSettingsPanel::Model::value(int i) const {
       int m = matchPreset(cfg->freqMhz, cfg->bwKhz, cfg->sf, cfg->cr);
       return m >= 0 ? PRESETS[m].name : "Custom";
     }
-    case 5:
-      return formatTxPower(vbuf, sizeof(vbuf), cfg->txPowerDbm, app ? app->txPaTable() : nullptr);
     case 1: case 2: case 3: case 4:
       return formatRadioField(vbuf, sizeof(vbuf), i, *cfg);
+    case 5:
+      return formatTxPower(vbuf, sizeof(vbuf), cfg->txPowerDbm, app ? app->txPaTable() : nullptr);
+    case 6:
+      if (cfg->repeater) { snprintf(vbuf, sizeof(vbuf), "%.3f MHz", cfg->freqMhz); return vbuf; }
+      return "Off";
+    case 7: return cfg->rxps_enabled ? "On" : "Off";
+    case 8: return cfg->rxgain_enabled ? "On" : "Off";
     default:   // Repeater: Off, or the active off-grid frequency
       if (cfg->repeater) { snprintf(vbuf, sizeof(vbuf), "%.3f MHz", cfg->freqMhz); return vbuf; }
       return "Off";
@@ -47,6 +55,8 @@ void RadioSettingsPanel::begin(AppletContext& ctx) {
   if (!_app || !_app->radioConfig(_staged)) {
     _staged = {915.0f, 250.0f, 10, 5, 20, false};   // fallback when the seam is unavailable
   }
+  _staged.rxps_enabled = _app ? _app->rxpsEnabled() : true;
+  _staged.rxgain_enabled = _app ? _app->rxgainEnabled() : true;
   _dirty = false;
   _model.cfg = &_staged;
   _model.app = _app;
@@ -57,6 +67,8 @@ void RadioSettingsPanel::begin(AppletContext& ctx) {
 
 void RadioSettingsPanel::onHide() {
   if (_dirty && _app) { _app->setRadioConfig(_staged); _dirty = false; }
+  _app->setRxpsEnabled(_staged.rxps_enabled);
+  _app->setRxgainEnabled(_staged.rxgain_enabled);
 }
 
 int RadioSettingsPanel::renderBody(Canvas& c, int x, int y, int w, int h) {
@@ -131,6 +143,18 @@ bool RadioSettingsPanel::onInput(InputEvent ev) {
       if (_host) _host->push(&radioValuePickerApplet());
       return true;
     case 5: editTxPower(); return true;
+    case 6:
+      repeaterApplet().configure(this);
+      if (_host) _host->push(&repeaterApplet());
+      return true;
+    case 7:
+      _staged.rxps_enabled = !_staged.rxps_enabled;
+      _dirty = true;
+      return true;
+    case 8:
+      _staged.rxgain_enabled = !_staged.rxgain_enabled;
+      _dirty = true;
+      return true;
     default:
       repeaterApplet().configure(this);
       if (_host) _host->push(&repeaterApplet());
