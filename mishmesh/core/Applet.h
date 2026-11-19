@@ -119,6 +119,12 @@ struct AppServices {
   // Defaults keep the framework companion-agnostic (Default/unset, not settable).
   virtual uint8_t notifyTone(bool channel) const { (void)channel; return 0; }
   virtual void setNotifyTone(bool channel, uint8_t encoded) { (void)channel; (void)encoded; }
+  // Off-Grid: toggle radio to a user-selected frequency with client repeat.
+  // Defaults keep the framework companion-agnostic (off, not settable).
+  virtual bool isOffGrid() const { return false; }
+  virtual void toggleOffGrid() {}
+  virtual float offgridFreq() const { return 0; }
+  virtual void setOffgridFreq(float) {}
   // On-device radio configuration. Defaults keep the framework companion-agnostic;
   // the adapter (UITask) overrides these to read/write NodePrefs and apply live.
   virtual bool   radioConfig(RadioConfig& out) const { (void)out; return false; }

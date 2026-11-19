@@ -1,6 +1,6 @@
 #pragma once
 
-#include <mishmesh/core/Applet.h>
+#include <mishmesh/core/AppletHost.h>
 #include <mishmesh/applets/settings/RadioStaging.h>
 #include <mishmesh/widgets/ListMenu.h>
 #include <mishmesh/widgets/StatusBar.h>
@@ -41,9 +41,11 @@ private:
     const char* text = nullptr;
     void draw(Canvas& c, int x, int y, int w, int h) override;
   };
+  static void onCustomFreqDone(void* ctx, const char* text);
 
   RadioStagingTarget* _tgt = nullptr;
   AppServices* _app = nullptr;
+  AppletHost* _host = nullptr;
   mutable char _lbl[16];
   ListMenu   _list;
   StatusBar  _bar;

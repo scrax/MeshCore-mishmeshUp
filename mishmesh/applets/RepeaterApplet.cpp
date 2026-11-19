@@ -1,6 +1,8 @@
 #include <mishmesh/applets/RepeaterApplet.h>
+#include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/text/Fonts.h>
+#include <mishmesh/applets/KeypadApplet.h>
 #include <math.h>
 #include <stdio.h>
 
@@ -14,11 +16,12 @@ static const char* INFO =
 RepeaterApplet::RepeaterApplet() : Applet("Repeater") {}
 
 int RepeaterApplet::count() const {
-  return 1 + (_app ? _app->repeatFreqCount() : 0);   // Off + allowed frequencies
+  return 2 + (_app ? _app->repeatFreqCount() : 0);   // Off + freq + Custom
 }
 
 const char* RepeaterApplet::label(int i) const {
   if (i == 0) return "Off";
+  if (i == count() - 1) return "Custom...";
   snprintf(_lbl, sizeof(_lbl), "%.3f MHz", _app ? _app->repeatFreqMhz(i - 1) : 0.0f);
   return _lbl;
 }
@@ -27,12 +30,14 @@ bool RepeaterApplet::radioOn(int i) const {
   if (!_tgt) return i == 0;
   const RadioConfig& c = _tgt->stagedConfig();
   if (i == 0) return !c.repeater;
+  if (i == count() - 1) return c.repeater;   // Custom = attivo se repeater on
   if (!c.repeater || !_app) return false;
   return fabsf(_app->repeatFreqMhz(i - 1) - c.freqMhz) < 0.001f;
 }
 
 void RepeaterApplet::onStart(AppletContext& ctx) {
   _app = ctx.app;
+  _host = ctx.host;
   _list.setRowHeight(12);
   _list.setModel(this);
   _list.resetSelection();
@@ -67,21 +72,38 @@ bool RepeaterApplet::onInput(InputEvent ev) {
   if (ev == InputEvent::Select && _tgt) {
     int i = _list.selected();
     const RadioConfig& c = _tgt->stagedConfig();
-    if (i == 0) {                                   // Off -> restore + disable
-      if (!c.repeater) return true;                 // already off: no-op (avoid a needless apply)
+    if (i == 0) {
+      if (!c.repeater) return true;
       if (_app) { float s = _app->savedRepeatFreq(); if (s > 0.0f) _tgt->stageFrequency(s); }
       _tgt->stageRepeater(false);
-    } else {                                        // enable on a chosen frequency
+    } else if (i == count() - 1) {
+      if (!c.repeater && _app) _app->setSavedRepeatFreq(c.freqMhz);
+      _tgt->stageRepeater(true);
+      char buf[12];
+      snprintf(buf, sizeof(buf), "%.3f", c.freqMhz);
+      keypadApplet().configure(buf, 8, "Freq (MHz)", onCustomFreqDone, this);
+      if (_host) _host->push(&keypadApplet());
+      return true;
+    } else {
+      // Scorciatoia predefinita
       float f = _app ? _app->repeatFreqMhz(i - 1) : 0.0f;
-      if (c.repeater && fabsf(c.freqMhz - f) < 0.001f) return true;   // already on this freq: no-op
-      if (!c.repeater && _app) _app->setSavedRepeatFreq(c.freqMhz);   // remember pre-repeat freq
-      if (_app) _tgt->stageFrequency(f);
+      if (c.repeater && fabsf(c.freqMhz - f) < 0.001f) return true;
+      if (!c.repeater && _app) _app->setSavedRepeatFreq(c.freqMhz);
+      _tgt->stageFrequency(f);
       _tgt->stageRepeater(true);
     }
-    return true;   // radio mark refreshes from stagedConfig() next render
+    return true;
   }
   return false;    // Back bubbles -> host pops
 }
+
+void RepeaterApplet::onCustomFreqDone(void* ctx, const char* text) {
+  auto* self = (RepeaterApplet*)ctx;
+  if (self->_tgt) {
+    float f = (float)atof(text);
+    if (f > 0) self->_tgt->stageFrequency(f);
+  }
+}   
 
 RepeaterApplet& repeaterApplet() {
   static RepeaterApplet s;

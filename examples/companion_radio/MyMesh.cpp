@@ -3295,3 +3295,36 @@ void MyMesh::logRx(mesh::Packet* pkt, int len, float score) {
 #endif
 }
 // [/mishmesh]
+
+// [mishmesh]
+void MyMesh::toggleOffGrid() {
+  if (!_prefs.offgrid_active) {
+    // → OFF-GRID: salva e cambia
+    _prefs.repeat_saved_freq = _prefs.freq;
+    _prefs.offgrid_saved_bw  = _prefs.bw;
+    _prefs.offgrid_saved_sf  = _prefs.sf;
+    _prefs.offgrid_saved_cr  = _prefs.cr;
+    _prefs.offgrid_active    = 1;
+
+    _prefs.freq = _prefs.offgrid_freq;
+    _prefs.bw   = 125.0f;
+    _prefs.sf   = 11;
+    _prefs.cr   = 5;
+    _prefs.setRepeatEn(true);
+  } else {
+    // → NORMAL: ripristina
+    _prefs.offgrid_active = 0;
+    _prefs.setRepeatEn(false);
+    if (_prefs.repeat_saved_freq > 0) _prefs.freq = _prefs.repeat_saved_freq;
+    if (_prefs.offgrid_saved_bw > 0)  _prefs.bw   = _prefs.offgrid_saved_bw;
+    if (_prefs.offgrid_saved_sf > 0)  _prefs.sf   = _prefs.offgrid_saved_sf;
+    if (_prefs.offgrid_saved_cr > 0)  _prefs.cr   = _prefs.offgrid_saved_cr;
+  }
+  savePrefs();
+  // Applica parametri radio e invia advert
+  uiApplyRadioParams();
+  sendSelfAdvert(false);
+}
+// [/mishmesh]
+
+

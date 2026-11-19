@@ -51,7 +51,7 @@ const SettingsApplet::Entry SettingsApplet::ENTRIES[ENTRY_COUNT] = {
   { "Time & date", timePanelPtr,       (uint16_t)Icon::Clock,     always    },
   { "Experimental", experimentalPanelPtr, (uint16_t)Icon::Sliders, always   },
   { "System Info", systemInfoPanelPtr, (uint16_t)Icon::Chip,      always    },
-  { "Reset onboarding", devResetPanelPtr, (uint16_t)Icon::Reload, devBuildOnly },
+  { "Reset onboarding", devResetPanelPtr, (uint16_t)Icon::Reload, devBuildOnly },   
 };
 
 int SettingsApplet::Model::count() const { return owner ? owner->_visibleCount : 0; }
