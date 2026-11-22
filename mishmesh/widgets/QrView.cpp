@@ -25,7 +25,7 @@ bool QrView::build(const char* text) {
 
 void QrView::draw(Canvas& c, int x, int y, int w, int h) const {
   if (_size <= 0) return;
-  const int quiet = 2;
+  const int quiet = 1;
   const int total = _size + 2 * quiet;   // modules including the quiet border
   int side = (w < h) ? w : h;            // fill the limiting dimension (a square)
   if (side < total) return;              // can't give even 1px/module - skip

@@ -19,6 +19,8 @@ public:
 
   static const int SLOT_LEFT = 0;
   static const int SLOT_RIGHT = 1;
+  static const int SLOT_UP = 2;
+  static const int SLOT_COUNT = 3;
   static const int LABEL_CAP = 17;   // stored label + NUL (registry labels are short)
 
   // defaultDark is what the theme falls back to when nothing is stored yet:
@@ -75,7 +77,7 @@ private:
   int  _uiScale = 2;      // Large: the compact canvas is opt-in
   int  _rotation = 0;
   int  _inputRot = INPUT_AUTO;
-  char _qa[2][LABEL_CAP] = {{0}, {0}};
+  char _qa[SLOT_COUNT][LABEL_CAP] = {{0}};
 };
 
 UiPrefs& uiPrefs();

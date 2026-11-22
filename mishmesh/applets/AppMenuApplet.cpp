@@ -1,19 +1,33 @@
 #include <mishmesh/applets/AppMenuApplet.h>
 #include <mishmesh/core/AppletHost.h>
 #include <mishmesh/core/Canvas.h>
+#include <mishmesh/core/UiPrefs.h>
 #include <mishmesh/text/Fonts.h>
 #include <mishmesh/core/MessagesService.h>
 #include <mishmesh/applets/MessagesApplet.h>
 #include <stdio.h>
+#include <string.h>
 
 namespace mishmesh {
+
+static bool isHomeShortcut(const AppletRegistration* r) {
+  const char* l = uiPrefs().quickActionLabel(UiPrefs::SLOT_LEFT);
+  if (l && strcmp(r->label, l) == 0) return true;
+  const char* u = uiPrefs().quickActionLabel(UiPrefs::SLOT_UP);
+  if (u && strcmp(r->label, u) == 0) return true;
+  const char* rg = uiPrefs().quickActionLabel(UiPrefs::SLOT_RIGHT);
+  if (rg && strcmp(r->label, rg) == 0) return true;
+  return false;
+}   
 
 void AppMenuApplet::onStart(AppletContext& ctx) {
   _host = ctx.host;
   _ctx_messages = ctx.messages;
   _count = 0;
   for (const AppletRegistration* r = registeredApplets(); r; r = r->next) {
-    if (r->placement != Placement::AppMenu || _count >= MAX_ENTRIES) continue;
+    if (r->placement != Placement::AppMenu && r->placement != Placement::LaunchOnly) continue;
+    if (_count >= MAX_ENTRIES) continue;
+    if (isHomeShortcut(r)) continue;         // ← nascondi se è un shortcut
     int i = _count++;
     while (i > 0 && _entries[i - 1]->order > r->order) {
       _entries[i] = _entries[i - 1];

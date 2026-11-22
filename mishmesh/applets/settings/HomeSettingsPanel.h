@@ -16,7 +16,14 @@ class QuickActionPickerPanel : public SettingsPanel, public ListModel {
 public:
   void setSlot(int slot) { _slot = slot; }   // call before begin/push
 
-  const char* title() const override { return _slot == UiPrefs::SLOT_LEFT ? "Left shortcut" : "Right shortcut"; }
+  const char* title() const override {
+    switch (_slot) {
+      case UiPrefs::SLOT_LEFT:  return "Left shortcut";
+      case UiPrefs::SLOT_RIGHT: return "Right shortcut";
+      case UiPrefs::SLOT_UP:    return "Up shortcut";
+      default:                  return "Shortcut";
+    }
+  }
   void begin(AppletContext& ctx) override;
   int  renderBody(Canvas& c, int x, int y, int w, int h) override;
   bool onInput(InputEvent ev) override;
@@ -50,7 +57,7 @@ public:
 private:
   struct Model : ListModel {
     AppServices* app = nullptr;
-    enum Row : int { LeftAction, RightAction, ROW_COUNT };
+    enum Row : int { LeftAction, RightAction, UpAction, ROW_COUNT };
     int count() const override { return ROW_COUNT; }
     const char* label(int i) const override;
     const char* value(int i) const override;   // configured shortcut labels

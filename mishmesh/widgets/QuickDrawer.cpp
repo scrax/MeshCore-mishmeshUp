@@ -88,7 +88,7 @@ void QuickDrawer::stateLabel(int t, char* out, int cap) const {
       else snprintf(out, cap, "GPS - fix");
       break;
     case Advert:
-      snprintf(out, cap, "Advert - hold: flood");
+      snprintf(out, cap, "Advert (hold: %s)", _advertFlood ? "0-hop" : "flood");
       break;
     default:
       snprintf(out, cap, "Theme - %s", uiPrefs().darkMode() ? "dark" : "light");
@@ -111,16 +111,54 @@ void QuickDrawer::activate(bool longPress) {
       break;
     case Advert: {
       if (!_app) break;
-      bool ok = _app->sendAdvert(longPress);
+      bool flood = longPress ? !_advertFlood : _advertFlood;
+      bool ok = _app->sendAdvert(flood);
       if (_host)
         _host->postToast(!ok ? "Advert failed"
-                             : longPress ? "Flood advert sent" : "Zero-hop advert sent");
+                             : flood ? "Flood advert sent" : "Zero-hop advert sent");
       break;
-    }
-    default:
+    }       default:
       // Theme: the whole panel inverting is its own feedback - no toast.
       uiPrefs().setDarkMode(!uiPrefs().darkMode());
       break;
+  }
+}
+
+void QuickDrawer::activateDown() {
+  switch (_tiles[_sel]) {
+//    case Ble:
+//      toggleBle(_app, _host);   // same path as the Bluetooth settings panel
+//      break;
+//    case Sound:
+//      cycleSoundVolume(_app, _sound, _host); // Same as center: cycle volume
+//      break;
+    case Advert:
+      // Toggle mode for next advert: 0-hop ↔ flood
+      _advertFlood = !_advertFlood;
+      if (_host)
+        _host->postToast(_advertFlood ? "Advert: flood" : "Advert: 0-hop");
+      break;
+//    case Gps:
+      // No delay API — same as center: toggle on/off
+//      if (!_app) break;
+//      if (!_app->gpsSupported()) { if (_host) _host->postToast("No GPS"); break; }
+//      _app->setGpsEnabled(!_app->gpsEnabled());
+//      break;
+    // case Theme: {
+      // if (!_app || !_app->screenBrightnessSupported()) {
+      //   uiPrefs().setDarkMode(!uiPrefs().darkMode());
+      //   break;
+      // }
+      // uint8_t b = _app->screenBrightnessIndex();
+      // uint8_t nb = (b + 1) % 3;
+      // _app->setScreenBrightnessIndex(nb);
+      // if (_host) {
+      //   char msg[16];
+      //   snprintf(msg, sizeof(msg), "Bright %u/2", (unsigned)nb);
+      //   _host->postToast(msg);
+      // }
+      // break;
+    // }
   }
 }
 
@@ -138,6 +176,9 @@ bool QuickDrawer::onInput(InputEvent ev) {
       return true;
     case InputEvent::SelectLong:
       activate(true);
+      return true;
+    case InputEvent::NavDown:
+      activateDown();
       return true;
     case InputEvent::Back:
     case InputEvent::BackLong:

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <mishmesh/core/Applet.h>
+#include <mishmesh/widgets/TabBar.h>
 
 namespace mishmesh {
 
@@ -18,9 +19,12 @@ public:
 
   void onStart(AppletContext& ctx) override;
   int  onRender(Canvas& c) override;
+  bool onInput(InputEvent ev) override;
 
 private:
   AppServices* _app = nullptr;
+  TabBar _tabs;
+  int    _tab = 0;
 };
 
 BatteryHistoryApplet& batteryHistoryApplet();

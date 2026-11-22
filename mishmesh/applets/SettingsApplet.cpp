@@ -16,6 +16,7 @@
 #include <mishmesh/core/Canvas.h>
 #include <mishmesh/core/Metrics.h>
 #include <mishmesh/text/Fonts.h>
+#include <mishmesh/applets/AboutApplet.h>
 
 namespace mishmesh {
 
@@ -30,6 +31,7 @@ static SettingsPanel* radioPanelPtr()       { return &radioSettings(); }
 static SettingsPanel* experimentalPanelPtr() { return &experimentalSettings(); }
 static SettingsPanel* timePanelPtr()        { return &timeSettings(); }
 static SettingsPanel* devResetPanelPtr()    { return &devResetOnboardingSettings(); }
+static SettingsPanel* aboutPanelPtr()       { return &aboutApplet(); }
 
 static bool always(const AppletContext&) { return true; }
 static bool devBuildOnly(const AppletContext&) {
@@ -52,6 +54,7 @@ const SettingsApplet::Entry SettingsApplet::ENTRIES[ENTRY_COUNT] = {
   { "Experimental", experimentalPanelPtr, (uint16_t)Icon::Sliders, always   },
   { "System Info", systemInfoPanelPtr, (uint16_t)Icon::Chip,      always    },
   { "Reset onboarding", devResetPanelPtr, (uint16_t)Icon::Reload, devBuildOnly },   
+  { "About",       aboutPanelPtr,      (uint16_t)Icon::Coffee,      always    },
 };
 
 int SettingsApplet::Model::count() const { return owner ? owner->_visibleCount : 0; }
@@ -102,7 +105,8 @@ bool SettingsApplet::onInput(InputEvent ev) {
 }
 
 static SettingsApplet s_settings;
-MISHMESH_REGISTER_APPLET_ICON(&s_settings, ::mishmesh::Placement::AppMenu,
+MISHMESH_REGISTER_APPLET_ICON(&s_settings, Placement::LaunchOnly,
                               "Settings", 4, (uint16_t)::mishmesh::Icon::Settings);
+
 
 }  // namespace mishmesh

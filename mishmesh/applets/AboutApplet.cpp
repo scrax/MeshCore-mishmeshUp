@@ -1,89 +1,82 @@
-// mishmesh/applets/AboutApplet.cpp
-#include "AboutApplet.h"
-#include <mishmesh/applets/onboarding_logo.h>   // MISHMESH_LOGO wordmark
-#include <mishmesh/core/AppletRegistry.h>
+#include <mishmesh/applets/AboutApplet.h>
 #include <mishmesh/core/Canvas.h>
-#include <mishmesh/core/StrUtil.h>
 #include <mishmesh/text/Fonts.h>
-#include <stdio.h>   // snprintf
+#include <mishmesh/Version.h>
+#include <mishmesh/applets/onboarding_logo.h>
+#include <stdio.h>
+#include <string.h>
+
+#ifndef FIRMWARE_VERSION
+#define FIRMWARE_VERSION "unknown"
+#endif
+
+#ifndef SCRAXED_VERSION
+#define SCRAXED_VERSION "v0.2"
+#endif
 
 namespace mishmesh {
 
-// Full URL (with scheme) so a phone camera opens it directly. 27 bytes => a
-// small QR (~v2, 25 modules) that stays crisp at 2px/module on a 128x64 panel.
-static const char SUPPORT_URL[] = "https://ko-fi.com/burak_can";
-
-// This fork's own build label, separate from the upstream mishmesh/meshcore
-// version lines below it.
-static const char CUSTOM_BUILD_LABEL[] = "scraxed v1";
-
-const char* AboutApplet::qrTextForTest() const { return SUPPORT_URL; }
-
-void AboutApplet::onStart(AppletContext& ctx) {
+void AboutApplet::begin(AppletContext& ctx) {
   _app = ctx.app;
-  _version[0] = 0;
-  _mmVersion[0] = 0;
-  if (_app) {
-    SystemStats s;
-    if (_app->systemStats(s)) {
-      if (s.meshcoreVersion) snprintf(_version, sizeof(_version), "mc %s", s.meshcoreVersion);
-      if (s.mishmeshVersion) snprintf(_mmVersion, sizeof(_mmVersion), "mm %s", s.mishmeshVersion);
-    }
-  }
-  _qr.build(SUPPORT_URL);
+  _qr.build("https://ko-fi.com/burak_can");
 }
 
-int AboutApplet::onRender(Canvas& c) {
-  const int w = c.width(), h = c.height();
+int AboutApplet::renderBody(Canvas& c, int x, int y, int w, int h) {
+  // QR on the left
+  const int side = (w < h) ? w : h;
+  if (_qr.valid())
+    _qr.draw(c, x, y, side, side);
+  else
+    c.drawTextCentered(fontBody(), x, y, side, side, "QR", DisplayDriver::LIGHT);
 
-  // The QR takes a square off the short edge and the wordmark + support text fill
-  // what is left. On a landscape canvas that leftover is a column beside it; on a
-  // portrait one it is a band underneath, and splitting sideways there left the
-  // text with no width at all.
-  const bool stacked = h > w;
-  const int side = stacked ? w : h;
-  if (_qr.valid()) _qr.draw(c, 0, 0, side, side);
-  else c.drawTextCentered(fontBody(), 0, 0, side, side, "QR too big", DisplayDriver::LIGHT);
+  // Text on the right
+  const int tx = x + side + 1;
+  const int tw = w - side - 2;
+  if (tw < 10) return 1000;
 
-  const int rx = stacked ? 0 : side + 4;
-  const int ry = stacked ? side + 4 : 0;
-  if (rx < w && ry < h) {
-    Canvas r = c.region(rx, ry, w - rx, h - ry);
-    const int rw = r.width();
-    int lx = (rw > MISHMESH_LOGO_W) ? (rw - MISHMESH_LOGO_W) / 2 : 0;
-    r.drawXbm(lx, 2, MISHMESH_LOGO, MISHMESH_LOGO_W, MISHMESH_LOGO_H, DisplayDriver::LIGHT);
+  Canvas r = c.region(tx, y, tw, h);
+  const Font* f = fontCaption();
+  int lh = r.lineHeight(f);
 
-    // Caption is the recessive tier, which on a 64px panel is the only thing that
-    // fits. A taller one has room for body type, and this is a screen people read
-    // rather than glance at.
-    const Font* f = (r.height() >= 100 || rw >= 100) ? fontBody() : fontCaption();
-    const int lh = r.fontHeight(f) + 1;
+  // Text lines
+  char ver0[24], ver1[24], ver2[24];
+  snprintf(ver0, sizeof(ver0), "MeshCore: %s", FIRMWARE_VERSION);
+  snprintf(ver1, sizeof(ver1), "mishmesh: %s", MISHMESH_VERSION);
+  snprintf(ver2, sizeof(ver2), "mmUp: %s Edo: v2", SCRAXED_VERSION);
 
-    int y = 2 + MISHMESH_LOGO_H + 3;
-    y = r.drawTextWrapped(f, 0, y, rw, "Support development", DisplayDriver::LIGHT) + 2;
-    r.drawText(f, 0, y, "ko-fi.com/", DisplayDriver::LIGHT); y += lh;
-    r.drawText(f, 0, y, "burak_can", DisplayDriver::LIGHT);
+  const char* lines[] = {
+    "Support developer:",
+    "ko-fi.com/burak_can",
+    ver0, ver1, ver2
+  };
+  const int nLines = 5;
 
-    // Pinned to the bottom, mishmesh on the last row working upward: mishmesh
-    // version, firmware version, then this fork's own build label.
-    int vy = r.height() - lh;
-    if (_mmVersion[0]) { r.drawText(f, 0, vy, _mmVersion, DisplayDriver::LIGHT); vy -= lh; }
-    if (_version[0])   { r.drawText(f, 0, vy, _version, DisplayDriver::LIGHT); vy -= lh; }
-    r.drawText(f, 0, vy, CUSTOM_BUILD_LABEL, DisplayDriver::LIGHT);
+  // Logo at top
+  int ly = 1;
+  int lx = (tw > MISHMESH_LOGO_W) ? (tw - MISHMESH_LOGO_W) / 2 : 0;
+  r.drawXbm(lx, ly, MISHMESH_LOGO, MISHMESH_LOGO_W, MISHMESH_LOGO_H, DisplayDriver::LIGHT);
+
+  // Text: centered vertically below logo, left-aligned
+  int textH = nLines * lh;
+  int belowLogo = h - (MISHMESH_LOGO_H + 3);
+  ly = MISHMESH_LOGO_H + 3 + (belowLogo - textH) / 2;
+  if (ly < MISHMESH_LOGO_H + 3) ly = MISHMESH_LOGO_H + 3;
+
+  for (int i = 0; i < nLines; i++) {
+    r.drawText(f, 0, ly, lines[i], DisplayDriver::LIGHT);   // ← 0 invece di 2
+    ly += lh;
   }
+
   return 1000;
 }
 
-bool AboutApplet::onInput(InputEvent) {
-  return false;   // read-only; Back bubbles -> host pops
+bool AboutApplet::onInput(InputEvent ev) {
+  return false;   // Back bubbles
 }
 
 AboutApplet& aboutApplet() {
-  static AboutApplet a;
-  return a;
+  static AboutApplet s;
+  return s;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&aboutApplet(), Placement::AppMenu, "About", 5,
-                              (uint16_t)Icon::Coffee);   // coffee cup = support; last in the menu
-
-}  // namespace mishmesh
+}  // namespace mishmesh   

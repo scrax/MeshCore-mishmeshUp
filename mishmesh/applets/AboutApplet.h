@@ -1,28 +1,22 @@
-// mishmesh/applets/AboutApplet.h
 #pragma once
-#include <mishmesh/core/Applet.h>
+
+#include <mishmesh/core/SettingsPanel.h>
 #include <mishmesh/widgets/QrView.h>
 
 namespace mishmesh {
 
-// "About mishmesh": app-menu credits + support screen. Shows the mishmesh
-// wordmark, the mishmesh and meshcore/firmware versions, and a Ko-fi donation QR
-// (drawn theme-neutral so it scans in either mode). Read-only; Back pops.
-// App-menu singleton.
-class AboutApplet : public Applet {
-public:
-  AboutApplet() : Applet("About") {}
-  void onStart(AppletContext& ctx) override;
-  int  onRender(Canvas& c) override;
-  bool onInput(InputEvent ev) override;
+class Canvas;
 
-  // Test hook.
-  const char* qrTextForTest() const;
+class AboutApplet : public SettingsPanel {
+public:
+  const char* title() const override { return "About  mishmeshUp"; }
+  void begin(AppletContext& ctx) override;
+  int  renderBody(Canvas& c, int x, int y, int w, int h) override;
+  bool onInput(InputEvent ev) override;
+  bool modalActive() const override { return false; }
 
 private:
   AppServices* _app = nullptr;
-  char   _version[24] = {0};     // "fw <meshcore version>"
-  char   _mmVersion[20] = {0};   // "mm <mishmesh version>"
   QrView _qr;
 };
 

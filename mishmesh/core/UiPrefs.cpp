@@ -5,8 +5,8 @@
 
 namespace mishmesh {
 
-static const char* const QA_KEY[2] = { "qa_l", "qa_r" };
-static const char* const QA_DEFAULT[2] = { "Contacts", "Messages" };
+static const char* const QA_KEY[UiPrefs::SLOT_COUNT] = { "qa_l", "qa_r", "qa_u" };
+static const char* const QA_DEFAULT[UiPrefs::SLOT_COUNT] = { "Contacts", "Messages", "Settings" };
 
 static int clampCal(int pct) { return pct < 50 ? 50 : pct > 150 ? 150 : pct; }
 
@@ -18,7 +18,7 @@ void UiPrefs::begin(AppletStorage* s, bool defaultDark) {
   _uiScale = 2;
   _rotation = 0;
   _inputRot = INPUT_AUTO;
-  _qa[0][0] = _qa[1][0] = 0;
+  for (int i = 0; i < SLOT_COUNT; i++) _qa[i][0] = 0;
   if (!_st) return;
   uint8_t b = 0;
   if (_st->load("uibatt", &b, 1)) _battMode = b <= 2 ? (BattMode)b : BattMode::Gauge;
@@ -27,7 +27,7 @@ void UiPrefs::begin(AppletStorage* s, bool defaultDark) {
   if (_st->load("uiscl", &b, 1)) _uiScale = (b >= 1 && b <= 4) ? b : 2;
   if (_st->load("uirot", &b, 1)) _rotation = b < ROTATIONS ? b : 0;
   if (_st->load("uiinr", &b, 1)) _inputRot = (b == 0) ? INPUT_AUTO : (int)(b - 1) % ROTATIONS;
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < SLOT_COUNT; i++) {
     uint8_t n = _st->load(QA_KEY[i], (uint8_t*)_qa[i], LABEL_CAP - 1);
     _qa[i][n] = 0;
   }
@@ -72,12 +72,12 @@ void UiPrefs::setDarkMode(bool on) {
 }
 
 const char* UiPrefs::quickActionLabel(int slot) const {
-  if (slot < 0 || slot > 1) return "";
+  if (slot < 0 || slot >= SLOT_COUNT) return "";
   return _qa[slot][0] ? _qa[slot] : QA_DEFAULT[slot];
 }
 
 void UiPrefs::setQuickAction(int slot, const char* label) {
-  if (slot < 0 || slot > 1 || !label) return;
+  if (slot < 0 || slot >= SLOT_COUNT || !label) return;
   size_t n = strlen(label);
   if (n >= LABEL_CAP) n = LABEL_CAP - 1;
   memcpy(_qa[slot], label, n);
@@ -87,14 +87,15 @@ void UiPrefs::setQuickAction(int slot, const char* label) {
 
 static const AppletRegistration* findMenuApplet(const char* label) {
   for (const AppletRegistration* r = registeredApplets(); r; r = r->next) {
-    if (r->placement == Placement::AppMenu && strcmp(r->label, label) == 0)
+  if ((r->placement == Placement::AppMenu || r->placement == Placement::LaunchOnly)
+      && strcmp(r->label, label) == 0)
       return r;
   }
   return nullptr;
 }
 
 const AppletRegistration* UiPrefs::quickAction(int slot) const {
-  if (slot < 0 || slot > 1) return nullptr;
+  if (slot < 0 || slot >= SLOT_COUNT) return nullptr;
   if (_qa[slot][0]) {
     const AppletRegistration* r = findMenuApplet(_qa[slot]);
     if (r) return r;
@@ -107,7 +108,7 @@ void UiPrefs::resetForTest() {
   _battMode = BattMode::Gauge;
   _battCal = 100;
   _dark = true;
-  _qa[0][0] = _qa[1][0] = 0;
+  for (int i = 0; i < SLOT_COUNT; i++) _qa[i][0] = 0;
 }
 
 UiPrefs& uiPrefs() {

@@ -295,7 +295,7 @@ DinoApplet& dinoApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&dinoApplet(), Placement::UtilityMenu, "Dino", 5,
+MISHMESH_REGISTER_APPLET_ICON(&dinoApplet(), Placement::GamesMenu, "Dino", 5,
                               (uint16_t)::mishmesh::Icon::Gamepad);
 
 }  // namespace mishmesh   

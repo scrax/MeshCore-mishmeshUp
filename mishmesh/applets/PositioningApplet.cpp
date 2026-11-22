@@ -40,7 +40,7 @@ PositioningApplet& positioningApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&positioningApplet(), Placement::AppMenu, "Positioning", 2,
+MISHMESH_REGISTER_APPLET_ICON(&positioningApplet(), Placement::AppMenu, "Positioning", 0,
                               (uint16_t)Icon::Pin);
 
 }  // namespace mishmesh

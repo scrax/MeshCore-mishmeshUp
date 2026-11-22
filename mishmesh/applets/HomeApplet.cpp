@@ -38,7 +38,7 @@ static const Font* hintFont(const Canvas& c) { return tierFont(c); }
 
 void HomeApplet::hintLabel(const char* label, char out[5]) {
   int n = 0;
-  if (label) for (; label[n] && n < 4; n++) out[n] = label[n];
+  if (label) for (; label[n] && n < 3; n++) out[n] = label[n];
   out[n] = 0;
 }
 
@@ -66,8 +66,12 @@ static void triDown(Canvas& c, int x, int y) {
   c.fillRect(x + 1, y + 2, 3, 1, DisplayDriver::LIGHT);
   c.fillRect(x + 2, y + 3, 1, 1, DisplayDriver::LIGHT);
 }
-
-int HomeApplet::onRender(Canvas& c) {
+static void triUp(Canvas& c, int x, int y) {
+  c.fillRect(x + 2, y, 1, 1, DisplayDriver::LIGHT);
+  c.fillRect(x + 1, y + 1, 3, 1, DisplayDriver::LIGHT);
+  c.fillRect(x, y + 2, 5, 1, DisplayDriver::LIGHT);
+}  
+  int HomeApplet::onRender(Canvas& c) {
   int w = c.width();
   int h = c.height();
 
@@ -187,23 +191,26 @@ int HomeApplet::onRender(Canvas& c) {
     }
   }
 
-  // --- hint bar: <Left  .Apps  vTgls  Right> ---
+  // --- hint bar: <Left ⌃Up .App ⌄Tgl Right> ---
   {
     const Font* f = hintFont(c);
-    char l4[5] = {0}, r4[5] = {0};
+    char l4[4] = {0}, r4[4] = {0}, u4[4] = {0};
     const AppletRegistration* lr = uiPrefs().quickAction(UiPrefs::SLOT_LEFT);
     const AppletRegistration* rr = uiPrefs().quickAction(UiPrefs::SLOT_RIGHT);
+    const AppletRegistration* ur = uiPrefs().quickAction(UiPrefs::SLOT_UP);
     if (lr) hintLabel(lr->label, l4);
     if (rr) hintLabel(rr->label, r4);
-    // measure the run: [<l4] [#Apps] [vTgls] [r4>]
+    if (ur) hintLabel(ur->label, u4);
+    // measure the run: [<l4] [⌃u4] [#app] [⌄Tgl] [r4>]
     const int GLYPH = 5, PAD = 2;
     int GAP = 8;
     int wl = lr ? 3 + PAD + c.textWidth(f, l4) : 0;
-    int wa = _menu ? 3 + PAD + c.textWidth(f, "Apps") : 0;
-    int wt = GLYPH + PAD + c.textWidth(f, "Tgls");
+    int wu = ur ? GLYPH + PAD + c.textWidth(f, u4) : 0;
+    int wa = _menu ? 3 + PAD + c.textWidth(f, "App") : 0;
+    int wt = GLYPH + PAD + c.textWidth(f, "Tgl");
     int wr = rr ? c.textWidth(f, r4) + PAD + 3 : 0;
-    int total = wl + wa + wt + wr;
-    int gaps = (lr ? 1 : 0) + (_menu ? 1 : 0) + (rr ? 1 : 0);
+    int total = wl + wu + wa + wt + wr;
+    int gaps = (lr ? 1 : 0) + (ur ? 1 : 0) + (_menu ? 1 : 0) + (rr ? 1 : 0);
     if (gaps > 0 && total + gaps * GAP > w) {
       GAP = (w - total) / gaps;
       if (GAP < 2) GAP = 2;
@@ -213,8 +220,6 @@ int HomeApplet::onRender(Canvas& c) {
     if (x < 0) x = 0;
     const int fh = c.fontHeight(f);
     int y = h - fh - 1;
-    // The markers are drawn at a fixed 5px (3px for the press square) while the
-    // label height follows the font, so centre them or they ride high.
     const int gy = y + (fh - 5) / 2;
     const int sy = y + (fh - 3) / 2;
     if (lr) {
@@ -222,13 +227,18 @@ int HomeApplet::onRender(Canvas& c) {
       c.drawText(f, x + 3 + PAD, y, l4, DisplayDriver::LIGHT);
       x += wl + GAP;
     }
+    if (ur) {
+      triUp(c, x, gy);
+      c.drawText(f, x + GLYPH + PAD, y, u4, DisplayDriver::LIGHT);
+      x += wu + GAP;
+    }
     if (_menu) {
-      c.fillRect(x, sy, 3, 3, DisplayDriver::LIGHT);   // press marker
-      c.drawText(f, x + 3 + PAD, y, "Apps", DisplayDriver::LIGHT);
+      c.fillRect(x, sy, 3, 3, DisplayDriver::LIGHT);
+      c.drawText(f, x + 3 + PAD, y, "App", DisplayDriver::LIGHT);
       x += wa + GAP;
     }
     triDown(c, x, gy);
-    c.drawText(f, x + GLYPH + PAD, y, "Tgls", DisplayDriver::LIGHT);
+    c.drawText(f, x + GLYPH + PAD, y, "Tgl", DisplayDriver::LIGHT);
     x += wt;
     if (rr) {
       x += GAP;
@@ -283,9 +293,11 @@ bool HomeApplet::onInput(InputEvent ev) {
     case InputEvent::Select:
       if (_menu && _host) { _host->push(_menu); return true; }
       return false;
-    case InputEvent::NavUp:  // for now fixed, but should be user selectable
-      if (_host) { _host->push(&positioningApplet()); return true; }
+    case InputEvent::NavUp: {
+      const AppletRegistration* ur = uiPrefs().quickAction(UiPrefs::SLOT_UP);
+      if (ur && _host) { _host->push(ur->applet); return true; }
       return false;
+    }
     case InputEvent::NavDown:
       _drawer.open();
       return true;
@@ -297,8 +309,7 @@ bool HomeApplet::onInput(InputEvent ev) {
       return false;
     }
     default:
-      return false;   // NavUp reserved; Back bubbles (root)
-  }
+      return false;
+  }   
 }
-
-}  // namespace mishmesh
+}    // namespace mishmesh

@@ -13,7 +13,10 @@ namespace mishmesh {
 void QuickActionPickerPanel::begin(AppletContext&) {
   _count = 0;   // same order-sorted collection as the app menu
   for (const AppletRegistration* r = registeredApplets(); r; r = r->next) {
-    if (r->placement != Placement::AppMenu || _count >= MAX_ENTRIES) continue;
+  if (r->placement == Placement::UtilityMenu ||
+      r->placement == Placement::PositioningMenu ||
+      r->placement == Placement::GamesMenu ||
+      _count >= MAX_ENTRIES) continue;
     int i = _count++;
     while (i > 0 && _entries[i - 1]->order > r->order) {
       _entries[i] = _entries[i - 1];
@@ -52,13 +55,14 @@ QuickActionPickerPanel& quickActionPicker() {
 // --- HomeSettingsPanel ---
 
 const char* HomeSettingsPanel::Model::label(int i) const {
-  static const char* const LABELS[ROW_COUNT] = { "Left shortcut", "Right shortcut" };
+  static const char* const LABELS[ROW_COUNT] = { "Left shortcut", "Right shortcut", "Up shortcut" };
   return (i >= 0 && i < ROW_COUNT) ? LABELS[i] : "";
 }
 
 const char* HomeSettingsPanel::Model::value(int i) const {
   if (i == LeftAction)  return uiPrefs().quickActionLabel(UiPrefs::SLOT_LEFT);
   if (i == RightAction) return uiPrefs().quickActionLabel(UiPrefs::SLOT_RIGHT);
+  if (i == UpAction)    return uiPrefs().quickActionLabel(UiPrefs::SLOT_UP);
   return nullptr;
 }
 
@@ -79,8 +83,9 @@ bool HomeSettingsPanel::onInput(InputEvent ev) {
   if (_list.onInput(ev)) return true;
   if (ev == InputEvent::Select && _host) {
     static SettingsDetailApplet detail;   // one level below the shared detail
-    quickActionPicker().setSlot(_list.selected() == Model::LeftAction ? UiPrefs::SLOT_LEFT
-                                                                     : UiPrefs::SLOT_RIGHT);
+    quickActionPicker().setSlot(_list.selected() == Model::LeftAction  ? UiPrefs::SLOT_LEFT
+                         : _list.selected() == Model::RightAction ? UiPrefs::SLOT_RIGHT
+                         : UiPrefs::SLOT_UP);
     detail.setPanel(&quickActionPicker());
     _host->push(&detail);
     return true;

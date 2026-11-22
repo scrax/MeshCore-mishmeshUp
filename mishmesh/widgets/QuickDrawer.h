@@ -33,6 +33,8 @@ public:
   bool onInput(InputEvent ev);
 
 private:
+  void activateDown();
+  bool _advertFlood = false;
   static const int PANEL_H = 38;   // focus ring + tiles row + state line + edge
 
   void rebuildTiles();             // visible tiles for this build/app
