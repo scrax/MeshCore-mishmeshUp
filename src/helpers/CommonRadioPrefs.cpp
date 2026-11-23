@@ -3,6 +3,7 @@
 #include "Utils.h"
 #include "target.h"
 #include "radiolib/RXPowerSavingCLI.h"
+#include <mishmesh/core/AdaptiveDelay.h>
 
 bool CommonRadioPrefs::getByKey(const char* key, char* value, size_t max_len) {
   if (strcmp(key, "fem_rxgain") == 0) {
@@ -243,8 +244,9 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
   }
 
   if (strcmp(command, "get txdelay") == 0) {
-    sprintf(reply, "> %s", StrHelper::ftoa(getFloodTxDelay()));
-    return true;
+    auto& ad = mishmesh::adaptiveDelay();
+    snprintf(reply, 64, "adaptive ema=%.1f factor=%.2f dupes=%u",
+           ad.ema(), ad.factor(), (unsigned)ad.currentWindowDupes());
   }
   if (memcmp(command, "set txdelay ", 12) == 0) {
     float f = atof(&command[12]);

@@ -1,5 +1,6 @@
 #include "Mesh.h"
-//#include <Arduino.h>
+#include <Arduino.h>
+#include <mishmesh/core/AdaptiveDelay.h>
 
 namespace mesh {
 
@@ -14,10 +15,9 @@ void Mesh::loop() {
 bool Mesh::allowPacketForward(const mesh::Packet* packet) { 
   return false;  // by default, Transport NOT enabled
 }
-uint32_t Mesh::getRetransmitDelay(const mesh::Packet* packet) { 
-  uint32_t t = (_radio->getEstAirtimeFor(packet->getRawLength()) * 52 / 50) / 2;
-
-  return _rng->nextInt(0, 5)*t;
+uint32_t Mesh::getRetransmitDelay(const mesh::Packet* packet) {
+  uint32_t airtime = _radio->getEstAirtimeFor(packet->getRawLength());
+  return mishmesh::adaptiveDelay().retransmitDelay(airtime, (uint32_t)_rng->nextInt(0, 0x7FFFFFFF));
 }
 uint32_t Mesh::getDirectRetransmitDelay(const Packet* packet) {
   return 0;  // by default, no delay
@@ -62,6 +62,16 @@ DispatcherAction Mesh::onRecvPacket(Packet* pkt) {
 
         uint32_t d = getDirectRetransmitDelay(pkt);
         return ACTION_RETRANSMIT_DELAYED(5, d);  // schedule with priority 5 (for now), maybe make configurable?
+      } else if (self_id.isHashMatch(&pkt->payload[i + offset], 1 << path_sz) && !_tables->wasSeen(pkt)) {
+        _tables->markSeen(pkt);
+        // append SNR (Not hash!)
+        pkt->path[pkt->path_len++] = (int8_t) (pkt->getSNR()*4);
+
+        uint32_t d = getDirectRetransmitDelay(pkt);
+        return ACTION_RETRANSMIT_DELAYED(5, d);
+      }
+      else if (self_id.isHashMatch(&pkt->payload[i + offset], 1 << path_sz) && _tables->wasSeen(pkt)) {
+        mishmesh::adaptiveDelay().noteDupe(millis());
       }
     }
     return ACTION_RELEASE;
@@ -124,6 +134,9 @@ DispatcherAction Mesh::onRecvPacket(Packet* pkt) {
         _tables->markSeen(pkt);
         onAckRecv(pkt, ack_crc);
         action = routeRecvPacket(pkt);
+      }
+      else {
+        mishmesh::adaptiveDelay().noteDupe(millis());
       }
       break;
     }
@@ -192,6 +205,9 @@ DispatcherAction Mesh::onRecvPacket(Packet* pkt) {
         }
         action = routeRecvPacket(pkt);
       }
+      else {
+        mishmesh::adaptiveDelay().noteDupe(millis());
+      }
       break;
     }
     case PAYLOAD_TYPE_ANON_REQ: {
@@ -220,6 +236,9 @@ DispatcherAction Mesh::onRecvPacket(Packet* pkt) {
         }
         action = routeRecvPacket(pkt);
       }
+      else {
+        mishmesh::adaptiveDelay().noteDupe(millis());
+      }
       break;
     }
     case PAYLOAD_TYPE_GRP_DATA: 
@@ -246,6 +265,9 @@ DispatcherAction Mesh::onRecvPacket(Packet* pkt) {
           }
         }
         action = routeRecvPacket(pkt);
+      }
+      else {
+        mishmesh::adaptiveDelay().noteDupe(millis());
       }
       break;
     }
@@ -286,6 +308,9 @@ DispatcherAction Mesh::onRecvPacket(Packet* pkt) {
         } else {
           MESH_DEBUG_PRINTLN("%s Mesh::onRecvPacket(): received advertisement with forged signature! (app_data_len=%d)", getLogDateTime(), app_data_len);
         }
+      }
+      else if (!self_id.matches(id.pub_key)) {
+        mishmesh::adaptiveDelay().noteDupe(millis());
       }
       break;
     }
