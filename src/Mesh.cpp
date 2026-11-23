@@ -15,10 +15,6 @@ void Mesh::loop() {
 bool Mesh::allowPacketForward(const mesh::Packet* packet) { 
   return false;  // by default, Transport NOT enabled
 }
-uint32_t Mesh::getRetransmitDelay(const mesh::Packet* packet) {
-  uint32_t airtime = _radio->getEstAirtimeFor(packet->getRawLength());
-  return mishmesh::adaptiveDelay().retransmitDelay(airtime, (uint32_t)_rng->nextInt(0, 0x7FFFFFFF));
-}
 uint32_t Mesh::getDirectRetransmitDelay(const Packet* packet) {
   return 0;  // by default, no delay
 }
@@ -399,6 +395,12 @@ DispatcherAction Mesh::forwardMultipartDirect(Packet* pkt, uint32_t delay_millis
     }
   }
   return ACTION_RELEASE;
+}
+
+uint32_t Mesh::getRetransmitDelay(const mesh::Packet* packet) {
+  uint32_t airtime = _radio->getEstAirtimeFor(packet->getRawLength());
+  float snrDb = packet->getSNR() / 4.0f;   // getSNR() returns SNR×4
+  return mishmesh::adaptiveDelay().retransmitDelay(airtime, (uint32_t)_rng->nextInt(0, 0x7FFFFFFF), snrDb, millis());
 }
 
 void Mesh::routeDirectRecvAcks(Packet* packet, uint32_t delay_millis) {

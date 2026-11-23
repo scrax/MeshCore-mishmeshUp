@@ -14,7 +14,6 @@ bool CommonRadioPrefs::getByKey(const char* key, char* value, size_t max_len) {
     snprintf(value, max_len, "%d", (uint32_t)getFEMTxGain());
     return true;
   }
-  // ADD:
   if (strcmp(key, "radio.rxps") == 0) {
     if (!_rxps_config) { snprintf(value, max_len, "ERROR: not configured"); return true; }
     auto* ctrl = static_cast<RxPowerSavingControl*>(&radio_driver);
@@ -39,7 +38,6 @@ bool CommonRadioPrefs::setByKey(const char* key, const char* value) {
     markDirty();
     return true;
   }
-  // ADD:
   if (strcmp(key, "radio.rxps") == 0) {
     if (!_rxps_config) return false;
     auto* ctrl = static_cast<RxPowerSavingControl*>(&radio_driver);
@@ -247,6 +245,7 @@ bool CommonRadioPrefs::handleCommand(const char* command, uint32_t sender_timest
     auto& ad = mishmesh::adaptiveDelay();
     snprintf(reply, 64, "adaptive ema=%.1f factor=%.2f dupes=%u",
            ad.ema(), ad.factor(), (unsigned)ad.currentWindowDupes());
+    return true;
   }
   if (memcmp(command, "set txdelay ", 12) == 0) {
     float f = atof(&command[12]);

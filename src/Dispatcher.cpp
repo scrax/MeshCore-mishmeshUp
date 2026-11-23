@@ -1,4 +1,5 @@
 #include "Dispatcher.h"
+#include <mishmesh/core/AdaptiveDelay.h>
 
 #if MESH_PACKET_LOGGING
   #include <Arduino.h>
@@ -60,7 +61,7 @@ uint32_t Dispatcher::getCADFailRetryDelay() const {
   return 200;
 }
 uint32_t Dispatcher::getCADFailMaxDuration() const {
-  return 4000;   // 4 seconds
+  return 30000;  // 30 seconds (FieldMesh v2.2)
 }
 
 void Dispatcher::loop() {
@@ -237,23 +238,27 @@ void Dispatcher::checkRecv() {
     #endif
     logRx(pkt, pkt->getRawLength(), score);   // hook for custom logging
 
+    // Reactive backoff (ZephCore layer 3): if this flood packet matches one
+    // already in the outbound queue, a neighbor is retransmitting it for us.
+    // Push our copy back to reduce collision.
     if (pkt->isRouteFlood()) {
-      n_recv_flood++;
-
-      int _delay = calcRxDelay(score, air_time);
-      if (_delay < 50) {
-        MESH_DEBUG_PRINTLN("%s Dispatcher::checkRecv(), score delay below threshold (%d)", getLogDateTime(), _delay);
-        processRecvPacket(pkt);   // is below the score delay threshold, so process immediately
-      } else {
-        MESH_DEBUG_PRINTLN("%s Dispatcher::checkRecv(), score delay is: %d millis", getLogDateTime(), _delay);
-        if (_delay > MAX_RX_DELAY_MILLIS) {
-          _delay = MAX_RX_DELAY_MILLIS;
+      static uint8_t rx_hash[MAX_HASH_SIZE];
+      pkt->calculatePacketHash(rx_hash);
+      int total = _mgr->getOutboundTotal();
+      for (int i = 0; i < total; i++) {
+        Packet* pending = _mgr->getOutboundByIdx(i);
+        if (!pending || !pending->isRouteFlood()) continue;
+        uint8_t pending_hash[MAX_HASH_SIZE];
+        pending->calculatePacketHash(pending_hash);
+        if (memcmp(rx_hash, pending_hash, MAX_HASH_SIZE) == 0) {
+          _mgr->removeOutboundByIdx(i);
+          uint32_t airtime = _radio->getEstAirtimeFor(pkt->getRawLength());
+          uint32_t extra = mishmesh::adaptiveDelay().noteReactive(airtime);
+          _mgr->queueOutbound(pending, 5, futureMillis(extra));
+          MESH_DEBUG_PRINTLN("%s Dispatcher: reactive backoff +%ums", getLogDateTime(), (unsigned)extra);
+          break;
         }
-        _mgr->queueInbound(pkt, futureMillis(_delay)); // add to delayed inbound queue
       }
-    } else {
-      n_recv_direct++;
-      processRecvPacket(pkt);
     }
   }
 }
