@@ -260,6 +260,18 @@ void Dispatcher::checkRecv() {
         }
       }
     }
+    if (pkt->isRouteFlood()) {
+      int _delay = calcRxDelay(score, air_time);
+      if (_delay < 50) {
+        processRecvPacket(pkt);
+      } else {
+        if (_delay > MAX_RX_DELAY_MILLIS) _delay = MAX_RX_DELAY_MILLIS;
+        _mgr->queueInbound(pkt, futureMillis(_delay));
+      }
+    } else {
+        n_recv_direct++;
+        processRecvPacket(pkt);
+    }
   }
 }
 
