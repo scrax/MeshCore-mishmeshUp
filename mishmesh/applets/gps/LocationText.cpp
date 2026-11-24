@@ -9,10 +9,10 @@ size_t formatLocationText(char* out, size_t cap, int32_t lat1e6, int32_t lon1e6,
   if (!out || cap == 0) return 0;
   // Integer formatting: exact, no float rounding, 5 decimals (round half away from 0).
   auto fmt = [](char* b, size_t n, int32_t v1e6) {
-    int64_t a = v1e6 < 0 ? -(int64_t)v1e6 : v1e6;
-    a = (a + 5) / 10;                         // to 1e5, rounded
-    snprintf(b, n, "%s%lld.%05lld", v1e6 < 0 && a != 0 ? "-" : "",
-             (long long)(a / 100000), (long long)(a % 100000));
+      int64_t a = v1e6 < 0 ? -(int64_t)v1e6 : v1e6;
+      a = (a + 5) / 10;
+      snprintf(b, n, "%s%ld.%05ld", v1e6 < 0 && a != 0 ? "-" : "",
+               (long)(a / 100000), (long)(a % 100000));
   };
   char la[16], lo[16];
   fmt(la, sizeof(la), lat1e6);

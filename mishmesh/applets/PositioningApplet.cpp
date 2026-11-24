@@ -2,7 +2,6 @@
 #include <mishmesh/applets/PositioningApplet.h>
 #include <mishmesh/core/AppletRegistry.h>
 #include <mishmesh/core/Canvas.h>
-#include <mishmesh/core/Metrics.h>
 #include <mishmesh/core/Geo.h>
 #include <mishmesh/core/StrUtil.h>
 #include <mishmesh/text/Fonts.h>
@@ -12,9 +11,7 @@
 #include <mishmesh/applets/gps/LiveShare.h>
 #include <mishmesh/applets/gps/GpsAlerts.h>
 #include <mishmesh/applets/KeypadApplet.h>
-#include <math.h>
 #include <stdio.h>
-#include <string.h>
 
 namespace mishmesh {
 
@@ -122,7 +119,6 @@ void PositioningApplet::onStart(AppletContext& ctx) {
 }
 
 void PositioningApplet::onForeground() {
-  refreshPos();
   if (_tab == TAB_WAYPTS && !_acting && !_confirming) rebuild();
 }
 
@@ -371,7 +367,8 @@ int PositioningApplet::renderShare(Canvas& c, int y, int h) {
     if (dur == 0) snprintf(v, sizeof(v), "Always");
     else {
     uint32_t rem = ls.remainingSecs(millis());
-    snprintf(v, sizeof(v), "%um%02us", (unsigned)(rem / 60), (unsigned)(rem % 60));     }
+    snprintf(v, sizeof(v), "%um%02us", (unsigned)(rem / 60), (unsigned)(rem % 60));
+    }
   } else {
     snprintf(v, sizeof(v), "%s", LiveShare::durationLabel(ls.durationIdx()));
   }

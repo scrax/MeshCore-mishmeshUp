@@ -2,13 +2,14 @@
 
 #include <mishmesh/core/Applet.h>
 #include <mishmesh/core/AppletHost.h>
-#include <mishmesh/core/MessagesService.h>
+#include <mishmesh/core/Metrics.h>
 #include <mishmesh/text/Fonts.h>
 #include <mishmesh/widgets/TabBar.h>
 #include <mishmesh/widgets/ListMenu.h>
 #include <mishmesh/widgets/ConfirmDialog.h>
 #include <mishmesh/applets/gps/WaypointStore.h>
 #include <mishmesh/applets/gps/GpsAlerts.h>
+#include <mishmesh/core/MessagesService.h>
 
 namespace mishmesh {
 
@@ -61,14 +62,15 @@ private:
   bool             _confirming = false;
   bool             _havePos    = false;
   int32_t          _lat = 0, _lon = 0;
+  float            _altM = 0, _speedKmh = 0;
+  int              _heading = 0;
   char             _renameBuf[WaypointStore::NAME_LEN + 1];
-
   int              _trailSel = 0;
-
   int              _shareSel = 0;
-  ListMenu         _pick;
-  Convos           _convos;
   bool             _picking  = false;
+  Convos           _convos;
+  ListMenu         _pick;
+
 
   void refreshPos();
   void rebuild();
