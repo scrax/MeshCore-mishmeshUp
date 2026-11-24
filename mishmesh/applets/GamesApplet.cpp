@@ -55,7 +55,7 @@ GamesApplet& gamesApplet() {
   return s;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&gamesApplet(), Placement::AppMenu, "Games", 2,
-                              (uint16_t)Icon::Radio);
+MISHMESH_REGISTER_APPLET_ICON(&gamesApplet(), Placement::AppMenu, "Games", 3,
+                              (uint16_t)Icon::Tomato);
 
 }  // namespace mishmesh   

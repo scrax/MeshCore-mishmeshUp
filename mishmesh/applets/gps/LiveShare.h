@@ -13,7 +13,7 @@ namespace mishmesh {
 class LiveShare {
 public:
   enum class Event : uint8_t { None, Sent, SendFailed, Ended };
-  enum { DURATIONS = 4, INTERVALS = 4 };
+  enum { DURATIONS = 5, INTERVALS = 4 };   // 5° duration = forever
 
   void setTarget(const ConvoKey& k, const char* name);
   bool hasTarget() const { return _hasTarget; }
@@ -25,9 +25,27 @@ public:
   uint8_t intervalIdx() const { return _int; }
   void cycleDuration() { _dur = (uint8_t)((_dur + 1) % DURATIONS); }
   void cycleInterval() { _int = (uint8_t)((_int + 1) % INTERVALS); }
-  static uint32_t durationSecs(uint8_t idx);
+  static uint32_t durationSecs(uint8_t idx) {
+    switch (idx) {
+      case 0: return 3600;        // 1h
+      case 1: return 7200;        // 2h
+      case 2: return 14400;       // 4h
+      case 3: return 28800;       // 8h
+      case 4: return 0;           // 0 = forever
+    }
+    return 7200;
+  }
   static uint32_t intervalSecs(uint8_t idx);
-  static const char* durationLabel(uint8_t idx);
+  static const char* durationLabel(uint8_t idx) {
+    switch (idx) {
+      case 0: return "1h";
+      case 1: return "2h";
+      case 2: return "4h";
+      case 3: return "8h";
+      case 4: return "Always";
+    }
+    return "2h";
+  }
   static const char* intervalLabel(uint8_t idx);
 
   bool start(uint32_t nowMs);           // false without a target; first send on the next tick
