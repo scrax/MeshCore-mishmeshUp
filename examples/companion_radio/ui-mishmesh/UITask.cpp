@@ -685,7 +685,7 @@ void UITask::loop() {
     // Noise floor history: same cadence as battery (5-min buckets).
     // noiseFloorDbm() is a cheap register read (no ADC, no blocking).
     uint32_t nfInterval = _noiseFloorHist.primed()
-        ? mishmesh::NoiseFloorHistory::BUCKET_SECS * 1000UL : 8000UL;
+        ? mishmesh::NoiseFloorHistory::BUCKET_SECS * 1000UL : 2000UL;
     if (nowMs - _nfHistAt >= nfInterval) {
       _nfHistAt = nowMs;
       int16_t nf = noiseFloorDbm();

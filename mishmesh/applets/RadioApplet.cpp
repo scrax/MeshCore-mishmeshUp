@@ -392,42 +392,57 @@ int RadioApplet::renderChartFullScreen(Canvas& c, int idx) {
 
   // ── Noise Floor ──
   if (idx == 3) {
-    const NoiseFloorHistory* nh = _app->noiseFloorHistoryPtr();
-    if (!nh || !nh->primed()) {
-      c.drawText(fontBody(), w/2, h/2, "No data", DisplayDriver::LIGHT, TextAlign::Center);
+      const NoiseFloorHistory* nh = _app->noiseFloorHistoryPtr();
+      if (!nh || !nh->primed()) { /* ... */ }
+
+      int n = nh->bucketCount();
+
+      int16_t lo = -120, hi = -60;
+
+      int bw = sw / n; if (bw < 1) bw = 1;
+      int dw = bw;
+      for (int i = 0; i < n; i++) {
+          int16_t v = nh->bucket(i);
+          if (v == 0) continue;
+          // Clamp al range
+          if (v < lo) v = lo;
+          if (v > hi) v = hi;
+          int bh = (int)((int32_t)(v - lo) * chartH / (hi - lo));
+          if (bh > chartH) bh = chartH;
+          if (bh < 0) bh = 0;
+          if (bh > 0) c.fillRect(gx + i * bw, base - bh, dw, bh, DisplayDriver::LIGHT);
+      }
+      c.fillRect(gx, base + 1, sw, 1, DisplayDriver::LIGHT);
+
+      // mean
+      int32_t sum = 0;
+      int cnt = 0;
+      for (int i = 0; i < n; i++) {
+          int16_t v = nh->bucket(i);
+          if (v == 0) continue;
+          sum += v;
+          cnt++;
+      }
+      if (cnt > 0) {
+          int16_t avg = (int16_t)(sum / cnt);
+          if (avg < lo) avg = lo;
+          if (avg > hi) avg = hi;
+          int y = base - (int)((int32_t)(avg - lo) * chartH / (hi - lo));
+
+          // dotted line: 3px on / 2px off
+          int dotW = 2;
+
+          for (int x = gx; x < gx + sw; x += dotW) {
+              c.fillRect(x, y, dotW, 1,
+                  ((x - gx) % (dotW * 2) == 0) ? DisplayDriver::LIGHT : DisplayDriver::DARK);
+          }
+      }
+
+      char cap[32];
+      snprintf(cap, sizeof(cap), "%d to %d dBm", lo, hi);
+      c.drawText(fontCaption(), 3, h - capH, cap, DisplayDriver::LIGHT);
       return 1000;
-    }
-    int n = nh->bucketCount();
-    int N = NoiseFloorHistory::N;
-    int16_t lo = 0, hi = 0;
-    bool first = true;
-    for (int i = 0; i < n; i++) {
-      int16_t v = nh->bucket(i);
-      if (v == 0) continue;
-      if (first) { lo = hi = v; first = false; }
-      else { if (v < lo) lo = v; if (v > hi) hi = v; }
-    }
-    if (first) {
-      c.drawText(fontBody(), w/2, h/2, "No data", DisplayDriver::LIGHT, TextAlign::Center);
-      return 1000;
-    }
-    if (hi - lo < 1) hi = lo + 1;
-    int bw = sw / N; if (bw < 1) bw = 1;
-    int dw = bw;
-    for (int i = 0; i < n; i++) {
-      int16_t v = nh->bucket(i);
-      if (v == 0) continue;
-      int bh = (int)((int32_t)(v - lo) * chartH / (hi - lo));
-      if (bh > chartH) bh = chartH;
-      if (bh < 0) bh = 0;
-      if (bh > 0) c.fillRect(gx + i * bw, base - bh, dw, bh, DisplayDriver::LIGHT);
-    }
-    c.fillRect(gx, base + 1, sw, 1, DisplayDriver::LIGHT);
-    char cap[32];
-    snprintf(cap, sizeof(cap), "%d to %d dBm", (int)lo, (int)hi);
-    c.drawText(fontCaption(), 3, h - capH, cap, DisplayDriver::LIGHT);
-    return 1000;
-  }
+  }   
 
   // ── RSSI / SNR ──
   if (idx == 4 || idx == 5) {

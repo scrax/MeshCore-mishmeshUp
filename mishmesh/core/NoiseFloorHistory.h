@@ -10,8 +10,8 @@ class AppletStorage;
 // AppletStorage across reboots. Same pattern as BatteryHistory.
 class NoiseFloorHistory {
 public:
-  static constexpr uint32_t BUCKET_SECS = 60;   // 5 min
-  static constexpr int      N = (24 * 3600) / BUCKET_SECS;  // 288
+  static constexpr uint32_t BUCKET_SECS = 5;   // 5 min
+  static constexpr int      N = 120 / BUCKET_SECS;  // 120
 
   void tick(uint32_t epochSecs, int16_t val);
   bool primed() const { return _count > 0; }
