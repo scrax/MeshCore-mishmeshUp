@@ -31,24 +31,118 @@ int PositioningApplet::WptRows::count() const {
 const char* PositioningApplet::WptRows::label(int i) const {
   static Waypoint w;
   if (i == 0) return "+ Mark here";
-  if (i == a->_orderN + 1) return "Nearby alert";
-  if (i < 1 || i > a->_orderN || !a->_store.get(a->_order[i - 1], w)) return "";
+  if (i == 1) return "Nearby alert";
+  if (i < 1 || i > a->_orderN || !a->_store.get(a->_order[i - 2], w)) return "";
   return w.name;
 }
 
 uint16_t PositioningApplet::WptRows::icon(int i) const {
-  if (i == a->_orderN + 1) return (uint16_t)Icon::Bell;
+  if (i ==  1) return (uint16_t)Icon::Bell;
   return (uint16_t)(i == 0 ? Icon::Plus : Icon::Gps);
 }
 
 const char* PositioningApplet::WptRows::value(int i) const {
   static Waypoint w;
   static char buf[12];
-  if (i == a->_orderN + 1) return GpsAlerts::nearbyLabel(gpsAlerts().nearbyIndex());
-  if (i < 1 || i > a->_orderN || !a->_havePos || !a->_store.get(a->_order[i - 1], w))
+  if (i == 1) return GpsAlerts::nearbyLabel(gpsAlerts().nearbyIndex());
+  if (i < 2 || i > a->_orderN +1 || !a->_havePos || !a->_store.get(a->_order[i - 2], w))
     return nullptr;
   geoFormatDistance(buf, sizeof(buf), geoDistanceKm(a->_lat, a->_lon, w.lat1e6, w.lon1e6));
   return buf;
+}
+
+// --- TrailRows ---
+int PositioningApplet::TrailRows::count() const {
+  return 4;
+}
+
+const char* PositioningApplet::TrailRows::label(int i) const {
+  switch (i) {
+    case 0: return "Recording";
+    case 1: return "Clear Trail";
+    case 2: return "Points";
+    case 3: return "Distance";
+  }
+  return "";
+}
+
+uint16_t PositioningApplet::TrailRows::icon(int i) const {
+  switch (i) {
+    case 0: return (uint16_t)Icon::Hourglass;
+    case 1: return (uint16_t)Icon::Backspace;
+    case 2: return (uint16_t)Icon::Gps;
+    case 3: return (uint16_t)Icon::Gps;
+  }
+  return 0;
+}
+
+const char* PositioningApplet::TrailRows::value(int i) const {
+  static char buf[24];
+  auto& tr = trailRecorder();
+  auto st = tr.state(*a->_app);
+  switch (i) {
+    case 0:
+      if (tr.recording()) return "STOP";
+      return "START";
+    case 1:
+      return "";
+    case 2:
+      snprintf(buf, sizeof(buf), "%u/%u", (unsigned)tr.count(), (unsigned)TrailRecorder::CAP);
+      return buf;
+    case 3: {
+      snprintf(buf, sizeof(buf), "%.2f km", tr.lengthKm());
+      return buf;
+    }
+  }
+  return "";
+}
+
+// --- ShareRows ---
+int PositioningApplet::ShareRows::count() const {
+  return 4;
+}
+
+const char* PositioningApplet::ShareRows::label(int i) const {
+  switch (i) {
+    case 0: return "Status";
+    case 1: return "Target";
+    case 2: return "Duration";
+    case 3: return "Interval";
+  }
+  return "";
+}
+
+uint16_t PositioningApplet::ShareRows::icon(int i) const {
+  switch (i) {
+    case 0: return (uint16_t)Icon::Hourglass;
+    case 1: return (uint16_t)Icon::User;
+    case 2: return (uint16_t)Icon::Clock;
+    case 3: return (uint16_t)Icon::Clock;
+  }
+  return 0;
+}
+
+const char* PositioningApplet::ShareRows::value(int i) const {
+  static char buf[24];
+  auto& ls = liveShare();
+  switch (i) {
+    case 0:
+      return ls.active() ? "STOP" : "START";
+    case 1:
+      return ls.hasTarget() ? ls.targetName() : "None";
+    case 2: {
+      if (ls.active()) {
+        uint32_t rem = ls.remainingSecs(millis());
+        snprintf(buf, sizeof(buf), "%um%02us", (unsigned)(rem/60), (unsigned)(rem%60));
+      } else {
+        snprintf(buf, sizeof(buf), "%s", LiveShare::durationLabel(ls.durationIdx()));
+      }
+      return buf;
+    }
+    case 3:
+      return LiveShare::intervalLabel(ls.intervalIdx());
+  }
+  return "";
 }
 
 // --- Convos (for Share target picker) ---
@@ -87,9 +181,9 @@ void PositioningApplet::onStart(AppletContext& ctx) {
 
   _tabs.clear();
   _tabs.addTab("GPS",   (uint16_t)Icon::Gps);
-  _tabs.addTab("Wpts",  (uint16_t)Icon::Star);
-  _tabs.addTab("Trail", (uint16_t)Icon::Hourglass);
-  _tabs.addTab("Share", (uint16_t)Icon::Message);
+  _tabs.addTab("Waypoints",  (uint16_t)Icon::Star);
+  _tabs.addTab("Trail Rec.", (uint16_t)Icon::Hourglass);
+  _tabs.addTab("Share Loc.", (uint16_t)Icon::Message);
   _tab = TAB_GPS;
   _tabs.setSelected(0);
 
@@ -104,6 +198,14 @@ void PositioningApplet::onStart(AppletContext& ctx) {
   _rows.a = this;
   refreshPos();
   rebuild();
+  _trailRows.a = this;
+  _trailList.setRowHeight(14);
+  _trailList.setModel(&_trailRows);
+  _trailList.resetSelection();
+  _shareRows.a = this;
+  _shareList.setRowHeight(14);
+  _shareList.setModel(&_shareRows);
+  _shareList.resetSelection();
   _list.setRowHeight(14);
   _list.setModel(&_rows);
   _list.resetSelection();
@@ -282,115 +384,19 @@ int PositioningApplet::renderWaypoints(Canvas& c, int y, int h) {
 }
 
 int PositioningApplet::renderTrail(Canvas& c, int y, int h) {
-  int w = c.width();
-  int rowH = c.lineHeight(fontBody());
-  char v[24];
-  auto& tr = trailRecorder();
-
-  // Line 1: State + START/STOP
-  auto st = tr.state(*_app);
-  const char* stateStr = "Idle";
-  switch (st) {
-    case TrailRecorder::State::Recording:    stateStr = "REC";     break;
-    case TrailRecorder::State::PausedNoFix:  stateStr = "NoFix";   break;
-    case TrailRecorder::State::PausedGpsOff: stateStr = "GPS off"; break;
-    case TrailRecorder::State::Full:         stateStr = "Full";    break;
-    default: break;
-  }
-  if (_trailSel == 0)
-    c.fillRect(0, y - 1, w, rowH, DisplayDriver::LIGHT);
-  auto ink1 = _trailSel == 0 ? DisplayDriver::DARK : DisplayDriver::LIGHT;
-  c.drawText(fontBody(), 3, y, stateStr, ink1);
-  c.drawText(fontBody(), w - 3, y, tr.recording() ? "STOP" : "START", ink1, TextAlign::Right);
-  y += rowH;
-
-  // Line 2: Points / capacity + %
-  uint32_t cnt = tr.count();
-  uint32_t cap = TrailRecorder::CAP;
-  unsigned pct = cap ? (unsigned)((uint64_t)cnt * 100u / cap) : 0;
-  snprintf(v, sizeof(v), "%u/%u", (unsigned)cnt, (unsigned)cap);
-  c.drawText(fontBody(), 3, y, v, DisplayDriver::LIGHT);
-  snprintf(v, sizeof(v), "%u%%", pct);
-  c.drawText(fontBody(), w - 3, y, v, DisplayDriver::LIGHT, TextAlign::Right);
-  y += rowH;
-
-  // Line 3: Distance + duration
-  snprintf(v, sizeof(v), "%.2f km", tr.lengthKm());
-  c.drawText(fontBody(), 3, y, v, DisplayDriver::LIGHT);
-  uint32_t durS = 0;
-  if (tr.lastTime() > tr.firstTime())
-    durS = tr.lastTime() - tr.firstTime();
-  fmtDurLong(v, sizeof(v), durS);
-  c.drawText(fontBody(), w - 3, y, v, DisplayDriver::LIGHT, TextAlign::Right);
-  y += rowH;
-
-  // Line 4: Clear Trail
-  if (_trailSel == 1)
-    c.fillRect(0, y - 1, w, rowH, DisplayDriver::LIGHT);
-  auto ink4 = _trailSel == 1 ? DisplayDriver::DARK : DisplayDriver::LIGHT;
-  c.drawText(fontBody(), 3, y, "Clear Trail", ink4);
-
-  return tr.recording() ? 1000 : 2000;
+  _trailList.draw(c, 0, y, c.width(), h);
+  return _trailList.needsAnimation() ? ListMenu::TICK_MS : 1000;
 }
 
 int PositioningApplet::renderShare(Canvas& c, int y, int h) {
   int w = c.width();
-  int rowH = c.lineHeight(fontBody());
-  char v[24];
-  auto& ls = liveShare();
-
-  // Picking mode: conversation list
   if (_picking) {
     c.drawText(fontBody(), 2, y, "Share to...", DisplayDriver::LIGHT);
-    _pick.draw(c, 0, y + rowH + 2, w, h - rowH - 2);
+    _pick.draw(c, 0, y + c.lineHeight(fontBody()) + 2, w, h - c.lineHeight(fontBody()) - 2);
     return _pick.needsAnimation() ? ListMenu::TICK_MS : 1000;
   }
-
-  // Line 1: Target
-  if (_shareSel == 0)
-    c.fillRect(0, y - 1, w, rowH, DisplayDriver::LIGHT);
-  auto ink1 = _shareSel == 0 ? DisplayDriver::DARK : DisplayDriver::LIGHT;
-  c.drawText(fontBody(), 3, y, "Target", ink1);
-  if (ls.hasTarget())
-    c.drawText(fontBody(), w - 3, y, ls.targetName(), ink1, TextAlign::Right);
-  else
-    c.drawText(fontCaption(), w - 3, y, "None", ink1, TextAlign::Right);
-  y += rowH;
-
-  // Line 2: Duration
-  if (_shareSel == 1)
-    c.fillRect(0, y - 1, w, rowH, DisplayDriver::LIGHT);
-  auto ink2 = _shareSel == 1 ? DisplayDriver::DARK : DisplayDriver::LIGHT;
-  c.drawText(fontBody(), 3, y, "Duration", ink2);
-  if (ls.active()) {
-    uint32_t dur = LiveShare::durationSecs(ls.durationIdx());
-    if (dur == 0) snprintf(v, sizeof(v), "Always");
-    else {
-    uint32_t rem = ls.remainingSecs(millis());
-    snprintf(v, sizeof(v), "%um%02us", (unsigned)(rem / 60), (unsigned)(rem % 60));
-    }
-  } else {
-    snprintf(v, sizeof(v), "%s", LiveShare::durationLabel(ls.durationIdx()));
-  }
-  c.drawText(fontBody(), w - 3, y, v, ink2, TextAlign::Right);
-  y += rowH;
-
-  // Line 3: Interval
-  if (_shareSel == 2)
-    c.fillRect(0, y - 1, w, rowH, DisplayDriver::LIGHT);
-  auto ink3 = _shareSel == 2 ? DisplayDriver::DARK : DisplayDriver::LIGHT;
-  c.drawText(fontBody(), 3, y, "Interval", ink3);
-  c.drawText(fontBody(), w - 3, y, LiveShare::intervalLabel(ls.intervalIdx()), ink3, TextAlign::Right);
-  y += rowH;
-
-  // Line 4: Status
-  if (_shareSel == 3)
-    c.fillRect(0, y - 1, w, rowH, DisplayDriver::LIGHT);
-  auto ink4 = _shareSel == 3 ? DisplayDriver::DARK : DisplayDriver::LIGHT;
-  c.drawText(fontBody(), 3, y, "Status", ink4);
-  c.drawText(fontBody(), w - 3, y, ls.active() ? "STOP" : "START", ink4, TextAlign::Right);
-
-  return ls.active() ? 1000 : 2000;
+  _shareList.draw(c, 0, y, w, h);
+  return _shareList.needsAnimation() ? ListMenu::TICK_MS : 1000;
 }
 
 // --- Input ---
@@ -449,12 +455,12 @@ bool PositioningApplet::onInput(InputEvent ev) {
     if (ev == InputEvent::Select) {
       int s = _list.selected();
       if (s == 0) { markHere(); return true; }
-      if (s == _orderN + 1) {
+      if (s == 1) {
         gpsAlerts().setNearbyIndex((gpsAlerts().nearbyIndex() + 1) % GpsAlerts::OPTIONS);
         return true;
       }
-      if (s >= 1 && s <= _orderN) {
-        _sel = _order[s - 1];
+      if (s >= 2 && s <= _orderN + 1) {
+        _sel = _order[s - 2];
         _acting = true;
         _actions.resetSelection();
       }
@@ -465,11 +471,11 @@ bool PositioningApplet::onInput(InputEvent ev) {
 
   // --- Trail tab ---
   if (_tab == TAB_TRAIL) {
-    if (ev == InputEvent::NavUp)   { _trailSel = 0; return true; }
-    if (ev == InputEvent::NavDown) { _trailSel = 1; return true; }
+    if (_trailList.onInput(ev)) return true;
     if (ev == InputEvent::Select) {
+      int s = _trailList.selected();
       auto& tr = trailRecorder();
-      if (_trailSel == 0) {
+      if (s == 0) {
         if (tr.recording()) {
           tr.stop();
           if (_host) _host->postToast("Trail stopped");
@@ -477,7 +483,7 @@ bool PositioningApplet::onInput(InputEvent ev) {
           tr.start();
           if (_host) _host->postToast("Trail started");
         }
-      } else {
+      } else if (s == 1) {
         tr.clear();
         if (_host) _host->postToast("Trail cleared");
       }
@@ -490,7 +496,6 @@ bool PositioningApplet::onInput(InputEvent ev) {
   if (_tab == TAB_SHARE) {
     auto& ls = liveShare();
 
-    // Picking mode: select a conversation
     if (_picking) {
       if (ev == InputEvent::Back) { _picking = false; return true; }
       if (_pick.onInput(ev)) return true;
@@ -505,38 +510,11 @@ bool PositioningApplet::onInput(InputEvent ev) {
       return true;
     }
 
-    // Navigate: Target(0), Duration(1), Interval(2), Status(3)
-    if (ev == InputEvent::NavUp)   { _shareSel = (_shareSel + 3) % 4; return true; }
-    if (ev == InputEvent::NavDown) { _shareSel = (_shareSel + 1) % 4; return true; }
-
-    // Left/Right: cycle value on selected line (only when not active)
-    if (!ls.active()) {
-      if (ev == InputEvent::NavLeft || ev == InputEvent::NavRight) {
-        if (_shareSel == 1) ls.cycleDuration();
-        else if (_shareSel == 2) ls.cycleInterval();
-        return true;
-      }
-    }
-
-    // Select: action on selected line
+    if (_shareList.onInput(ev)) return true;
     if (ev == InputEvent::Select) {
-      switch (_shareSel) {
-        case 0:
-          // Target: open conversation picker
-          if (ls.active()) {
-            if (_host) _host->postToast("Stop sharing first");
-          } else {
-            _picking = true;
-            _pick.resetSelection();
-          }
-          return true;
-        case 1:
-          if (!ls.active()) { ls.cycleDuration(); return true; }
-          break;
-        case 2:
-          if (!ls.active()) { ls.cycleInterval(); return true; }
-          break;
-        case 3:
+      int s = _shareList.selected();
+      switch (s) {
+        case 0:  // Status: START/STOP
           if (ls.active()) {
             ls.stop();
             if (_host) _host->postToast("Share stopped");
@@ -545,17 +523,39 @@ bool PositioningApplet::onInput(InputEvent ev) {
               if (_host) _host->postToast("GPS not available");
             } else {
               if (!_app->gpsEnabled()) _app->setGpsEnabled(true);
-              ls.start(millis());
+              ls.start(0);
               if (_host) _host->postToast("Share started");
             }
           } else {
             if (_host) _host->postToast("Pick a target");
           }
           return true;
+        case 1:  // Target: open picker
+          if (ls.active()) {
+            if (_host) _host->postToast("Stop sharing first");
+          } else {
+            _picking = true;
+            _pick.resetSelection();
+          }
+          return true;
+        case 2:  // Duration: cycle
+          if (!ls.active()) { ls.cycleDuration(); return true; }
+          return true;
+        case 3:  // Interval: cycle
+          if (!ls.active()) { ls.cycleInterval(); return true; }
+          return true;
       }
       return true;
     }
-
+    // Left/Right: cycle value on Duration/Interval
+    if (!ls.active()) {
+      int s = _shareList.selected();
+      if (ev == InputEvent::NavLeft || ev == InputEvent::NavRight) {
+        if (s == 2) ls.cycleDuration();
+        else if (s == 3) ls.cycleInterval();
+        return true;
+      }
+    }
     return false;
   }
 

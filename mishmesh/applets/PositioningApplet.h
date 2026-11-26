@@ -66,6 +66,29 @@ private:
   int              _heading = 0;
   char             _renameBuf[WaypointStore::NAME_LEN + 1];
   int              _trailSel = 0;
+  // Trail tab as scrollable list
+  class TrailRows : public ListModel {
+  public:
+    PositioningApplet* a = nullptr;
+    int count() const override;
+    const char* label(int i) const override;
+    uint16_t icon(int i) const override;
+    const char* value(int i) const override;
+  };
+  TrailRows  _trailRows;
+  ListMenu   _trailList;
+  // Share tab as scrollable list
+  class ShareRows : public ListModel {
+  public:
+    PositioningApplet* a = nullptr;
+    int count() const override;
+    const char* label(int i) const override;
+    uint16_t icon(int i) const override;
+    const char* value(int i) const override;
+  };
+  ShareRows  _shareRows;
+  ListMenu   _shareList;
+
   int              _shareSel = 0;
   bool             _picking  = false;
   Convos           _convos;
