@@ -41,11 +41,14 @@
 #include <mishmesh/sound/Sounds.h>
 #include <mishmesh/core/AirtimeHistory.h>
 #include <mishmesh/core/BatteryHistory.h>
+#include <mishmesh/core/NoiseFloorHistory.h>
+#include <mishmesh/core/SignalHistory.h>
+#include <mishmesh/core/AirtimeTotals.h>
 #include <mishmesh/core/ContactsFullLatch.h>
 #include <mishmesh/core/CliReplyRing.h>
 #include <mishmesh/applets/ContactsFullApplet.h>
-#include <mishmesh/core/ExtraFsMsgBackend.h>
 #include <mishmesh/applets/OnboardingApplet.h>
+#include <mishmesh/core/ExtraFsMsgBackend.h>
 
 extern float mishmeshBatteryCalFactor;   // defined in WioTrackerL1Board.cpp
 
@@ -170,10 +173,19 @@ class UITask : public AbstractUITask, public mishmesh::AppServices, public mishm
   // Per-minute airtime history for the Airtime applet. Sampled in loop() from the
   // Dispatcher's cumulative counters so it accrues even while the screen is off.
   mishmesh::AirtimeHistory _airtime;
-  
+  mishmesh::AirtimeTotals _airtimeTotals;
+  uint32_t _airTotalsSaveAt = 0;
+
   // battery history from Edo
   mishmesh::BatteryHistory _batteryHistory;
   uint32_t _battHistAt = 0;
+  // Noise floor history
+  mishmesh::NoiseFloorHistory _noiseFloorHist;
+  uint32_t _nfHistAt = 0;
+  // Signa History 
+  mishmesh::SignalHistory _signalHist;
+  uint32_t _sigHistAt = 0;
+
 
   // One-shot "contacts full" latch; fed live counts in loop(). Fires the banner on
   // the not-full -> full transition when overwrite is off and the alert is enabled.
@@ -243,6 +255,17 @@ public:
     return true;
   }
   int16_t noiseFloorDbm() const override { return (int16_t)radio_driver.getNoiseFloor(); }
+  uint32_t airtimeTotalTxMs() const override { return _airtimeTotals.txMs; }
+  uint32_t airtimeTotalRxMs() const override { return _airtimeTotals.rxMs; }
+  void     resetAirtimeTotals() override {
+    _airtimeTotals.reset();
+    _airtimeTotals.save(&_theStorage, "air_tot");
+  }
+  int16_t  lastRssiDbm() const override { return (int16_t)radio_driver.getLastRSSI(); }
+  float    lastSnrDb() const override { return radio_driver.getLastSNR(); }
+  const mishmesh::BatteryHistory*    batteryHistoryPtr() const override { return &_batteryHistory; }
+  const mishmesh::NoiseFloorHistory* noiseFloorHistoryPtr() const override { return &_noiseFloorHist; }
+  const mishmesh::SignalHistory*     signalHistoryPtr() const override { return &_signalHist; }
   void factoryReset(bool keepIdentity) override { the_mesh.uiFactoryReset(keepIdentity); }
   void selfPublicKeyHex(char* out, size_t cap, int bytes) const override {
     if (!out || !cap) return;

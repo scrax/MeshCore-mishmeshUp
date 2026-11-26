@@ -4,6 +4,9 @@
 #include <stdint.h>
 #include <mishmesh/core/AppletStorage.h>
 #include <mishmesh/core/InputEvent.h>
+#include <mishmesh/core/BatteryHistory.h>
+#include <mishmesh/core/NoiseFloorHistory.h>
+#include <mishmesh/core/SignalHistory.h>
 
 // GPS navigation features (NavigateApplet, list distances). OLED builds only.
 #ifndef MISHMESH_GPS_NAV
@@ -18,6 +21,8 @@ struct ContactsService;   // mishmesh/core/ContactsService.h
 namespace sound { class SoundEngine; }
 class AirtimeHistory;     // mishmesh/core/AirtimeHistory.h
 class BatteryHistory;     // mishmesh/core/BatteryHistory.h
+class NoiseFloorHistory;
+class SignalHistory;
 
 // Snapshot of device health for the System stats screen. Plain integers so the
 // framework stays free of companion/platform types. 0 (or nullptr) means
@@ -233,6 +238,10 @@ struct AppServices {
   // Wipe all persisted state (settings, contacts, channels, messages) and reboot.
   // keepIdentity preserves the node keypair; false yields a fresh key on boot. Does
   // not return. Default no-op keeps the framework companion-agnostic.
+  // Cumulative airtime totals, persisted across reboots (saved every 60s to
+  // AppletStorage). txTotalMs/rxTotalMs in AirtimeStats are session-only
+  // (reset on boot); these are the lifetime counters the user sees in the
+  // Radio applet. resetAirtimeTotals zeroes + persists (confirm dialog in UI).
   virtual void factoryReset(bool keepIdentity) { (void)keepIdentity; }
   // Onboarding wizard support. selfPublicKeyHex writes the node's public-key prefix
   // as hex (bytes = how many key bytes to render; out must hold 2*bytes+1). Default
@@ -254,6 +263,24 @@ struct AppServices {
   virtual void     previewBatteryCalibration(int pct) { (void)pct; }
   virtual void     setBatteryCalibration(int pct) { (void)pct; }
   virtual uint16_t batteryMillivoltsLive() const { return 0; }
+  // Cumulative airtime totals, persisted across reboots (saved every 60s to
+  // AppletStorage). txTotalMs/rxTotalMs in AirtimeStats are session-only
+  // (reset on boot); these are the lifetime counters the user sees in the
+  // Radio applet. resetAirtimeTotals zeroes + persists (confirm dialog in UI).
+  virtual uint32_t airtimeTotalTxMs() const { return 0; }
+  virtual uint32_t airtimeTotalRxMs() const { return 0; }
+  virtual void resetAirtimeTotals() {}
+  // Last-packet signal quality. lastRssiDbm / lastSnrDb return the RSSI and
+  // SNR of the most recent received packet (0 / 0.0 if none yet). Used by
+  // the Signal tab for live readouts; the 24h history is in SignalHistory.
+  virtual int16_t  lastRssiDbm() const { return 0; }
+  virtual float    lastSnrDb() const { return 0; }
+  // History pointers for the Radio applet's full-screen charts. Return
+  // nullptr on builds that don't track the metric (headless / test).
+  virtual const BatteryHistory*    batteryHistoryPtr() const { return nullptr; }
+  virtual const NoiseFloorHistory* noiseFloorHistoryPtr() const { return nullptr; }
+  virtual const SignalHistory*     signalHistoryPtr() const { return nullptr; }
+
 };
 
 // Handle through which an applet reaches host/app services. Grows as features land.

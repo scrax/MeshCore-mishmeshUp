@@ -321,7 +321,10 @@ void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* no
   mishmesh::gpsAlerts().begin(&_theStorage);          // "Nearby alert" radius
   mishmesh::trailRecorder().begin(&_theStorage);      // trail meta; resumes recording if it was on
 #endif
-  _batteryHistory.load(&_theStorage, "batt_hist");    // reload the 24h ring across a reboot
+  _batteryHistory.load(&_theStorage, "batt_hist");    // reload the battery's 24h ring across a reboot
+  _noiseFloorHist.load(&_theStorage, "nf_hist");      // same for noise floor
+  _signalHist.load(&_theStorage, "sig_hist");         // and radio signal 
+  _airtimeTotals.load(&_theStorage, "air_tot");
   ctx.sound = &_sound;
   _host = new mishmesh::AppletHost(_display, ctx);
   // A panel flush blocks this loop for hundreds of ms, and the sequencer only
@@ -651,10 +654,7 @@ void UITask::loop() {
 #endif
     _sound.tick(millis());
     tickUnreadReminder();
-    // bank per-minute airtime deltas; cheap, advances buckets only on
-    // minute rollover, and runs regardless of the active applet so the graph has
-    // history even when it wasn't on screen.
-    _airtime.tick(millis(), the_mesh.getTotalAirTime(), the_mesh.getReceiveAirTime());
+
     // Battery history: sampled + persisted on a coarse interval (matching the
     // chart's own bucket width) rather than every loop pass, since
     // batteryMillivoltsLive() is an unthrottled raw ADC read that can block
@@ -670,6 +670,48 @@ void UITask::loop() {
       _battHistAt = nowMs;
       _batteryHistory.tick(epochSeconds(), batteryMillivoltsLive());
       if (_batteryHistory.primed()) _batteryHistory.save(&_theStorage, "batt_hist");
+    }
+    // bank per-minute airtime deltas; cheap, advances buckets only on
+    // minute rollover, and runs regardless of the active applet so the graph has
+    // history even when it wasn't on screen.
+    _airtime.tick(millis(), the_mesh.getTotalAirTime(), the_mesh.getReceiveAirTime());
+    // Persist cumulative totals every 60s
+    if (nowMs - _airTotalsSaveAt >= 60000) {
+      _airTotalsSaveAt = nowMs;
+      _airtimeTotals.txMs = the_mesh.getTotalAirTime();
+      _airtimeTotals.rxMs = the_mesh.getReceiveAirTime();
+      _airtimeTotals.save(&_theStorage, "air_tot");
+    }
+    // Noise floor history: same cadence as battery (5-min buckets).
+    // noiseFloorDbm() is a cheap register read (no ADC, no blocking).
+    uint32_t nfInterval = _noiseFloorHist.primed()
+        ? mishmesh::NoiseFloorHistory::BUCKET_SECS * 1000UL : 8000UL;
+    if (nowMs - _nfHistAt >= nfInterval) {
+      _nfHistAt = nowMs;
+      int16_t nf = noiseFloorDbm();
+      if (nf != INT16_MIN) {
+        _noiseFloorHist.tick(epochSeconds(), nf);
+        if (_noiseFloorHist.primed()) _noiseFloorHist.save(&_theStorage, "nf_hist");
+      }
+    }
+
+    // Signal history (RSSI/SNR)
+    if (nowMs - _sigHistAt >= 1000) {
+      _sigHistAt = nowMs;
+      int16_t rssi = (int16_t)radio_driver.getLastRSSI();
+      int16_t snr  = (int16_t)(radio_driver.getLastSNR() * 10);
+      if (rssi != 0) {
+        _signalHist.tick(epochSeconds(), rssi, snr);
+        if (_signalHist.primed()) _signalHist.save(&_theStorage, "sig_hist");
+      }
+    }
+
+    // Airtime totals persistence (every 60s)
+    if (nowMs - _airTotalsSaveAt >= 60000) {
+      _airTotalsSaveAt = nowMs;
+      _airtimeTotals.txMs = the_mesh.getTotalAirTime();
+      _airtimeTotals.rxMs = the_mesh.getReceiveAirTime();
+      _airtimeTotals.save(&_theStorage, "air_tot");
     }
     _host->loop(millis());
   }
