@@ -23,6 +23,7 @@ public:
   void save(AppletStorage* storage, const char* key) const;
   void load(AppletStorage* storage, const char* key);
   void clear();
+
 private:
   int16_t  _buf[N] = {};
   uint16_t _head  = 0;
@@ -32,4 +33,4 @@ private:
 
 NoiseFloorHistory& noiseFloorHistory();
 
-}  // namespace mishmesh   
+}  // namespace mishmesh
