@@ -151,10 +151,10 @@ void RadioApplet::onStart(AppletContext& ctx) {
   _confirmRow = -1;
 
   _tabs.clear();
-  _tabs.addTab("Batt",  (uint16_t)Icon::BatteryFull);
-  _tabs.addTab("Air",   (uint16_t)Icon::Zap);
-  _tabs.addTab("Sig",   (uint16_t)Icon::Radio);
-  _tabs.addTab("Trfc",  (uint16_t)Icon::Hourglass);
+  _tabs.addTab("Battery",  (uint16_t)Icon::BatteryFull);
+  _tabs.addTab("Airtime",   (uint16_t)Icon::Zap);
+  _tabs.addTab("Signal",   (uint16_t)Icon::Radio);
+  _tabs.addTab("Traffic",  (uint16_t)Icon::Hourglass);
   _tab = 0;
   _tabs.setSelected(0);
 

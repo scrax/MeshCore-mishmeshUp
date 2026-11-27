@@ -76,9 +76,9 @@ static void triUp(Canvas& c, int x, int y) {
   int h = c.height();
 
   // --- top bar: name left, exceptional-state icons + battery right ---
-  c.fillRect(0, BAR_H - 1, w, 1, DisplayDriver::LIGHT);
+  c.fillRect(0, BAR_H, w, 1, DisplayDriver::LIGHT);
   _batt.setMillivolts(_app ? _app->batteryMillivolts() : 0);
-  int xr = w - 2;
+  int xr = w;
   // The bar occupies y [0, BAR_H) of the root canvas, so draw on c directly -
   // region() returns a temporary, which can't bind to the Canvas& parameter.
   xr -= _batt.drawRightAligned(c, xr, BAR_H - 1) + 3;
