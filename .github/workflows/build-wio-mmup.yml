@@ -1,0 +1,92 @@
+name: Build Wio Tracker L1 (mmUp)
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Target to build (or "all")'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - WioTrackerL1_companion_radio_ble_mishmesh
+          - WioTrackerL1_repeater
+          - WioTrackerL1_room_server
+          - WioTrackerL1_kiss_modem
+  push:
+    tags:
+      - 'mmUp-*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Repo
+        uses: actions/checkout@v6
+
+      - name: Setup Build Environment
+        uses: ./.github/actions/setup-build-environment
+
+      - name: Extract version from tag
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          REST="${TAG#mmUp-}"
+          PREFIX="${REST%%-*}"
+          VER="${REST#*-}"
+          echo "PREFIX=$PREFIX VER=$VER"
+          case "$PREFIX" in
+            companion)
+              echo "MISHMESHUP_VERSION=$VER" >> $GITHUB_ENV
+              echo "TARGET=WioTrackerL1_companion_radio_ble_mishmesh" >> $GITHUB_ENV
+              ;;
+            repeater)
+              echo "FIRMWARE_VERSION=$VER" >> $GITHUB_ENV
+              echo "TARGET=WioTrackerL1_repeater" >> $GITHUB_ENV
+              ;;
+            room-server)
+              echo "FIRMWARE_VERSION=$VER" >> $GITHUB_ENV
+              echo "TARGET=WioTrackerL1_room_server" >> $GITHUB_ENV
+              ;;
+            kiss-modem)
+              echo "FIRMWARE_VERSION=$VER" >> $GITHUB_ENV
+              echo "TARGET=WioTrackerL1_kiss_modem" >> $GITHUB_ENV
+              ;;
+            all)
+              echo "MISHMESHUP_VERSION=$VER" >> $GITHUB_ENV
+              echo "TARGET=all" >> $GITHUB_ENV
+              ;;
+          esac
+
+      - name: Build
+        env:
+          DISABLE_DEBUG: 1
+        run: |
+          case "${TARGET}" in
+            all)
+              sh build.sh build-firmware WioTrackerL1_companion_radio_ble_mishmesh
+              sh build.sh build-firmware WioTrackerL1_repeater
+              sh build.sh build-firmware WioTrackerL1_room_server
+              sh build.sh build-firmware WioTrackerL1_kiss_modem
+              ;;
+            *)
+              sh build.sh build-firmware "${TARGET}"
+              ;;
+          esac
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: wio-l1-firmware
+          path: out/
+
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Wio L1 ${{ env.GIT_TAG_VERSION || 'dev' }}
+          generate_release_notes: true
+          files: out/*
