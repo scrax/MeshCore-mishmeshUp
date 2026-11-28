@@ -12,6 +12,9 @@
 #include <mishmesh/applets/gps/GpsAlerts.h>
 #include <mishmesh/applets/KeypadApplet.h>
 #include <stdio.h>
+#ifdef GPS_SKYVIEW
+#include <mishmesh/applets/SkyView.h>
+#endif
 
 namespace mishmesh {
 
@@ -290,79 +293,113 @@ int PositioningApplet::onRender(Canvas& c) {
   return 1000;
 }
 
+
 int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
   int w = c.width();
   int rowH = c.lineHeight(fontBody());
-  char v[24];
+  int capH = c.lineHeight(fontCaption());
+  char v[24], buf[32];
 
   if (!_app || !_app->gpsSupported()) {
-    c.drawText(fontBody(), w / 2, y + h / 2 - c.fontHeight(fontBody()) / 2,
+    c.drawText(fontBody(), w/2, y + h/2 - c.fontHeight(fontBody())/2,
                "GPS not available", DisplayDriver::LIGHT, TextAlign::Center);
     return 1000;
   }
-
   if (!_app->gpsEnabled()) {
-    c.drawText(fontBody(), w / 2, y + h / 2 - c.fontHeight(fontBody()) / 2,
+    c.drawText(fontBody(), w/2, y + h/2 - c.fontHeight(fontBody())/2,
                "GPS is off", DisplayDriver::LIGHT, TextAlign::Center);
-    c.drawText(fontCaption(), w / 2, y + h / 2 + rowH,
+    c.drawText(fontCaption(), w/2, y + h/2 + rowH,
                "Select: turn on", DisplayDriver::LIGHT, TextAlign::Center);
     return 1000;
   }
-
-  // Line 1: status (small, RIGHT)
+  
   bool fix = _app->gpsHasFix();
-  snprintf(v, sizeof(v), "%s Sats %d", fix ? "3D fix" : "Searching...",
-           _app->gpsSatellites());
-  c.drawText(fontCaption(), w, y, v, DisplayDriver::LIGHT, TextAlign::Right);
-  y += c.lineHeight(fontCaption()) + 2;
+  int bottom = y + h;
 
-  if (!fix) {
-    c.drawText(fontBody(), w / 2, y + (h - c.lineHeight(fontCaption()) - 2) / 2,
-               "Waiting for a fix...", DisplayDriver::LIGHT, TextAlign::Center);
-    return 1000;
+  // --- Row 1: Sats (caption, LEFT) + Lat/Lon (body, RIGHT) ---
+#ifdef GPS_SKYVIEW
+  auto* sky = (GpsSky*)_app->gpsSky();
+  if (fix && sky)
+    snprintf(buf, sizeof(buf), "SATS %d/%d", skyview::usedCount(*sky), sky->count);
+  else
+    snprintf(buf, sizeof(buf), "SATS %d", _app->gpsSatellites());
+#else
+  snprintf(buf, sizeof(buf), "SATS %d", _app->gpsSatellites());
+#endif
+  c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
+
+  char coord[30];
+  if (fix)
+    snprintf(coord, sizeof(coord), "%.5f,%.5f",
+             (double)_app->gpsLatitude(), (double)_app->gpsLongitude());
+  else
+    snprintf(coord, sizeof(coord), "--.----,--.----");
+  c.drawText(fontBody(), w - 3, y, coord, DisplayDriver::LIGHT, TextAlign::Right);
+  y += rowH + 1;
+
+  // --- Sky compass: fills remaining height, 1px margin, right-aligned ---
+  int areaTop = y;
+  int areaH = bottom - areaTop;
+  int skyR = (areaH - 2) / 2;
+  if (skyR < 10) skyR = 10;
+  int skyCx = w - skyR - 1;
+  int skyCy = areaTop + areaH / 2;
+
+#ifdef GPS_SKYVIEW
+  if (sky) skyview::drawCompass(c, *sky, skyCx, skyCy, skyR);
+#endif
+
+  // --- Row 2: Speed (hero) or "Searching…" ---
+  int heroH = c.fontHeight(fontNum());
+  if (fix) {
+    float kmh = _app->gpsSpeedKmh();
+    char spd[8];
+    snprintf(spd, sizeof(spd), "%d", (int)(kmh + 0.5f));
+    c.drawText(fontNum(), 3, y, spd, DisplayDriver::LIGHT);
+    int spdW = c.textWidth(fontNum(), spd);
+    c.drawText(fontBody(), 3 + spdW + 2, y + heroH - c.fontHeight(fontBody()),
+               "km/h", DisplayDriver::LIGHT);
+  } else {
+    c.drawText(fontBody(), 3, y + heroH/2 - c.fontHeight(fontBody())/2,
+               "Searching…", DisplayDriver::LIGHT);
   }
+  y += heroH + 2;
 
-  // Line 2: speed hero (left) + target (right, if active)
-  float kmh = _app->gpsSpeedKmh();
-  char spd[16];
-  snprintf(spd, sizeof(spd), "%d", (int)(kmh + 0.5f));
-  c.drawText(fontNum(), 3, y, spd, DisplayDriver::LIGHT);
-  int nw = c.textWidth(fontNum(), spd);
-  int nh = c.fontHeight(fontNum());
-  c.drawText(fontBody(), 3 + nw + 2, y + nh - c.fontHeight(fontBody()), "km/h",
-             DisplayDriver::LIGHT);
+  // --- Row 3: Altitude (body, left) ---
+  if (fix)
+    snprintf(buf, sizeof(buf), "ALTITUDE: %d m", (int)(_app->gpsAltitudeM() + 0.5f));
+  else
+    snprintf(buf, sizeof(buf), "NO FIX YET...");
+  c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
+  y += capH;
 
+  // --- Row 4: Nav (body, left) ---
   auto& nav = navTarget();
   if (nav.active()) {
     float km = geoDistanceKm(_lat, _lon, nav.lat(), nav.lon());
     geoFormatDistance(v, sizeof(v), km);
     float brg = geoBearingDeg(_lat, _lon, nav.lat(), nav.lon());
-    char rv[24];
-    snprintf(rv, sizeof(rv), "%s Brg.: %3.0f ", v, brg);
-    c.drawText(fontBody(), w - 3, y + nh - c.fontHeight(fontBody()), rv,
-               DisplayDriver::LIGHT, TextAlign::Right);
+    snprintf(buf, sizeof(buf), "DESTINATION:%s %3.0f°", v, brg);
+    c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
+    y += capH;
   }
-  y += nh + 2;
 
-  // Line 3: coordinates (left)
-  char coord[26];
-  snprintf(coord, sizeof(coord), "Pos.: %.5f,%.5f", (double)_app->gpsLatitude(),
-           (double)_app->gpsLongitude());
-  c.drawTextEllipsized(fontBody(), 3, y, w - 6, coord, DisplayDriver::LIGHT);
-  y += rowH;
-
-  // Line 4: Alt (left) + HDG (right)
-  snprintf(v, sizeof(v), "Alt.: %d m", (int)(_app->gpsAltitudeM() + 0.5f));
-  c.drawText(fontBody(), 3, y, v, DisplayDriver::LIGHT);
-  char hdg[20];
-  if (kmh >= GEO_MIN_HEADING_KMH) {
-    int heading = _app->gpsHeadingDeg();
-    snprintf(hdg, sizeof(hdg), "Hdng: %03d %s ", heading, geoCompassPoint(heading));
-  } else {
-    snprintf(hdg, sizeof(hdg), "---");
+  // --- Bottom row: HDOP + TTFF (caption, only when fix) ---
+#ifdef GPS_SKYVIEW
+  if (fix && sky) {
+    if (sky->ttff_ms)
+      snprintf(buf, sizeof(buf), "HDOP %.1f TTFF %lus",
+               sky->hdop > 0 ? sky->hdop : 0,
+               (unsigned long)(sky->ttff_ms / 1000));
+    else if (sky->start_ms)
+      snprintf(buf, sizeof(buf), "HDOP %.1f Wait %lus",
+               sky->hdop > 0 ? sky->hdop : 0,
+               (unsigned long)((millis() - sky->start_ms) / 1000));
+    else
+      snprintf(buf, sizeof(buf), "HDOP %.1f", sky->hdop > 0 ? sky->hdop : 0);
+    c.drawText(fontCaption(), 3, bottom - capH - 1, buf, DisplayDriver::LIGHT);
   }
-  c.drawText(fontBody(), w - 3, y, hdg, DisplayDriver::LIGHT, TextAlign::Right);
-
+#endif
   return 1000;
 }
 

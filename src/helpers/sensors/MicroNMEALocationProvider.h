@@ -6,6 +6,10 @@
 #include <helpers/RefCountedDigitalPin.h>
 #include <string.h>
 
+#ifdef GPS_SKYVIEW
+#include <mishmesh/core/GpsSky.h>
+#endif
+
 #ifndef GPS_EN
     #ifdef PIN_GPS_EN
         #define GPS_EN PIN_GPS_EN
@@ -41,6 +45,9 @@
 class MicroNMEALocationProvider : public LocationProvider {
     char _nmeaBuffer[100];
     MicroNMEA nmea;
+#ifdef GPS_SKYVIEW
+    GpsSky _sky;
+#endif
     mesh::RTCClock* _clock;
     Stream* _gps_serial;
     RefCountedDigitalPin* _peripher_power;
@@ -89,6 +96,9 @@ class MicroNMEALocationProvider : public LocationProvider {
     }
 
 public :
+#ifdef GPS_SKYVIEW
+    GpsSky& sky() { return _sky; }
+#endif
     MicroNMEALocationProvider(Stream& ser, mesh::RTCClock* clock = NULL, int pin_reset = GPS_RESET, int pin_en = GPS_EN,RefCountedDigitalPin* peripher_power=NULL) :
     nmea(_nmeaBuffer, sizeof(_nmeaBuffer)), _clock(clock), _gps_serial(&ser), _peripher_power(peripher_power), _pin_reset(pin_reset), _pin_en(pin_en) {
         if (_pin_reset != -1) {
@@ -214,6 +224,9 @@ public :
             #ifdef GPS_NMEA_DEBUG
             Serial.print(c);
             #endif
+#ifdef GPS_SKYVIEW
+            _sky.feed(c);
+#endif
             bool parsed = nmea.process(c);
 
             // MicroNMEA leaves the completed sentence in its buffer after the

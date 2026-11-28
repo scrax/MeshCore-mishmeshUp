@@ -49,7 +49,9 @@
 #include <mishmesh/applets/ContactsFullApplet.h>
 #include <mishmesh/applets/OnboardingApplet.h>
 #include <mishmesh/core/ExtraFsMsgBackend.h>
-
+#ifdef GPS_SKYVIEW
+#include <src/helpers/sensors/MicroNMEALocationProvider.h>
+#endif
 extern float mishmeshBatteryCalFactor;   // defined in WioTrackerL1Board.cpp
 
 class UITask : public AbstractUITask, public mishmesh::AppServices, public mishmesh::ContactsService {
@@ -577,6 +579,16 @@ public:
     lat = (int32_t)lp->getLatitude();
     lon = (int32_t)lp->getLongitude();
     return true;
+  }
+  void* gpsSky() override {
+#ifdef GPS_SKYVIEW
+    LocationProvider* lp = _sensors ? _sensors->getLocationProvider() : nullptr;
+    if (!lp) return nullptr;
+    auto* p = (MicroNMEALocationProvider*)lp;
+    return p ? &p->sky() : nullptr;
+#else
+    return nullptr;
+#endif
   }
   // mishmesh::ContactsService
   int  countByKind(mishmesh::ContactKind k) const override;

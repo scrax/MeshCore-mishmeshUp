@@ -173,6 +173,7 @@ struct AppServices {
   virtual bool gpsHasFix() const { return false; }
   virtual int  gpsSatellites() const { return 0; }
   // Speed over ground (km/h), course/heading (degrees clockwise from North,
+  virtual void* gpsSky() { return nullptr; }
   // 0-359) and altitude (m) - meaningful only while gpsHasFix(). Defaults
   // keep the framework companion-agnostic (unsupported).
   virtual float gpsSpeedKmh()   const { return 0.0f; }
