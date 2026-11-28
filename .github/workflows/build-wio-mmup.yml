@@ -73,7 +73,7 @@ jobs:
               sh build.sh build-firmware WioTrackerL1_kiss_modem
               ;;
             *)
-              sh build.sh build-firmware "${TARGET}"
+              bash build.sh build-firmware "${TARGET}"
               ;;
           esac
 
