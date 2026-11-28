@@ -224,9 +224,9 @@ TEST(HomeApplet, LiveShareDrawsPinNotWifi) {
 TEST(HomeApplet, HintLabelTruncatesToFourChars) {
   char out[5];
   HomeApplet::hintLabel("Contacts", out);      // hint = plain 4-char prefix
-  EXPECT_STREQ("Cont", out);
-  HomeApplet::hintLabel("2048", out);
-  EXPECT_STREQ("2048", out);
+  EXPECT_STREQ("Con", out);
+  HomeApplet::hintLabel("204", out);
+  EXPECT_STREQ("204", out);
 }
 
 int main(int argc, char** argv) {

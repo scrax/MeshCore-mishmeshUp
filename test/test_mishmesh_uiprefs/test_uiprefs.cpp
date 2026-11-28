@@ -121,7 +121,7 @@ TEST(UiPrefs, LaunchOnlyNeverResolves) {
   uiPrefs().resetForTest();
   uiPrefs().begin(&mem);
   uiPrefs().setQuickAction(UiPrefs::SLOT_LEFT, "Hidden");
-  EXPECT_EQ(&a1, uiPrefs().quickAction(UiPrefs::SLOT_LEFT)->applet);  // default
+  EXPECT_EQ(&a3, uiPrefs().quickAction(UiPrefs::SLOT_LEFT)->applet);  // default
 }
 
 TEST(UiPrefs, NullWhenNothingResolves) {

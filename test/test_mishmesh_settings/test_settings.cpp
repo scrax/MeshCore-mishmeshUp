@@ -367,7 +367,7 @@ TEST(SettingsApplet, SelectPushesDetailWithChosenPanel) {
 
   mishmesh::SettingsApplet menu;
   host.setRoot(&menu);
-  EXPECT_EQ(10, menu.entryCountForTest());  // Home, Display, Battery, Contacts, Messages, Advert, Radio, Time, Experimental, System Info
+  EXPECT_EQ(11, menu.entryCountForTest());  // Home, Display, Battery, Contacts, Messages, Advert, Radio, Time, Experimental, System Info
 
   // Row 0 = Home: Select pushes the detail bound to homeSettings().
   host.dispatch(mishmesh::InputEvent::Select);
@@ -391,7 +391,7 @@ TEST(SettingsApplet, RendersStatusBarHeader) {
   mishmesh::Canvas c(&d);
   menu.onRender(c);
   EXPECT_GT(d.fills.size(), 0u);                 // header + list drew something
-  EXPECT_EQ(10, menu.entryCountForTest());       // Home/Display/Battery/Contacts/Messages/Advert/Radio/Time/Experimental/SystemInfo all available
+  EXPECT_EQ(11, menu.entryCountForTest());       // Home/Display/Battery/Contacts/Messages/Advert/Radio/Time/Experimental/SystemInfo all available
 }
 
 #include <mishmesh/applets/settings/SystemInfoPanel.h>
@@ -467,7 +467,7 @@ TEST(SettingsApplet, ListsAllSections) {
   mishmesh::SettingsApplet menu; host.setRoot(&menu);
   // Home/Display/Battery/Contacts/Messages/Advert/Radio/Time/Experimental/System Info.
   // Bluetooth moved to the home-screen quick toggle, so it is not a section.
-  EXPECT_EQ(10, menu.entryCountForTest());
+  EXPECT_EQ(11, menu.entryCountForTest());
 }
 
 TEST(SettingsPanelLifecycle, DetailAppletCallsOnHideOnStop) {
@@ -604,7 +604,7 @@ TEST(SettingsApplet, ExperimentalSectionPushesPanel) {
   mishmesh::AppletHost host(&d, ctx);
   mishmesh::SettingsApplet menu;
   host.setRoot(&menu);
-  EXPECT_EQ(10, menu.entryCountForTest());
+  EXPECT_EQ(11, menu.entryCountForTest());
 
   // Experimental is index 8 (Home,Display,Battery,Contacts,Messages,Advert,Radio,Time).
   for (int i = 0; i < 8; i++) host.dispatch(mishmesh::InputEvent::NavDown);

@@ -8,6 +8,6 @@
 #ifndef MISHMESH_VERSION
 #define MISHMESH_VERSION "v1.7.0"
 #endif
-#ifndef SCRAXED_VERSION
-#define SCRAXED_VERSION "v0.2"
+#ifndef MISHMESHUP_VERSION
+#define MISHMESHUP_VERSION "v0.2.2"
 #endif   

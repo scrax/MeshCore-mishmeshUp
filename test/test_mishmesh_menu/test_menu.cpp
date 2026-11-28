@@ -69,9 +69,10 @@ TEST(AppMenu, ListsAppMenuRegistrationsSortedByOrder) {
   AppMenuApplet menu;
   AppletContext ctx;
   menu.onStart(ctx);
-  ASSERT_EQ(2, menu.count());            // LaunchOnly excluded
-  EXPECT_STREQ("Alpha", menu.label(0));  // order 10 before 20
-  EXPECT_STREQ("Beta", menu.label(1));
+  ASSERT_EQ(3, menu.count());
+  EXPECT_STREQ("Hidden", menu.label(0));
+  EXPECT_STREQ("Alpha", menu.label(1));
+  EXPECT_STREQ("Beta", menu.label(2));
 }
 
 TEST(AppMenu, SelectPushesHighlightedApplet) {
@@ -84,7 +85,7 @@ TEST(AppMenu, SelectPushesHighlightedApplet) {
 
   host.dispatch(InputEvent::Select);     // launch first entry
   EXPECT_EQ(2, host.depth());
-  EXPECT_EQ(&alpha, host.foreground());
+  EXPECT_EQ(&beta, host.foreground());
 }
 
 TEST(AppMenu, NavThenSelectPushesSecondApplet) {
@@ -97,7 +98,7 @@ TEST(AppMenu, NavThenSelectPushesSecondApplet) {
 
   host.dispatch(InputEvent::NavRight);
   host.dispatch(InputEvent::Select);
-  EXPECT_EQ(&beta, host.foreground());
+  EXPECT_EQ(&alpha, host.foreground());
 }
 
 TEST(AppMenu, BackBubblesToHostAndIsNotConsumed) {

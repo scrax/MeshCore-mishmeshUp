@@ -146,37 +146,20 @@ build_firmware() {
       # the meshcore base it rides on (mc). Both default to the #ifndef values in
       # the headers and can be overridden by the MISHMESH_VERSION / FIRMWARE_VERSION
       # env vars (e.g. CI routes the release tag into MISHMESH_VERSION).
-      MM_VER="${MISHMESH_VERSION:-$(read_header_define mishmesh/Version.h MISHMESH_VERSION)}"
-      MC_VER="${FIRMWARE_VERSION:-$(read_header_define examples/companion_radio/MyMesh.h FIRMWARE_VERSION)}"
-      MM_VER="${MM_VER:-v0.0.0}"
-      MC_VER="${MC_VER:-v0.0.0}"
+  MMUP_VER="${MISHMESHUP_VERSION:-$(read_header_define mishmesh/Version.h MISHMESHUP_VERSION)}"
+  MM_VER="${MISHMESH_VERSION:-$(read_header_define mishmesh/Version.h MISHMESH_VERSION)}"
+  MC_VER="${FIRMWARE_VERSION:-$(read_header_define examples/companion_radio/MyMesh.h FIRMWARE_VERSION)}"
+  MMUP_VER="${MMUP_VER:-v0.0.0}"
+  MM_VER="${MM_VER:-v0.0.0}"
+  MC_VER="${MC_VER:-v0.0.0}"
 
-      # compiled version shown on the About screen (mc line); keep the hash suffix
-      FIRMWARE_VERSION_STRING="${MC_VER}-${COMMIT_HASH}"
+  FIRMWARE_VERSION_STRING="${MC_VER}-${COMMIT_HASH}"
 
-      # e.g: WioTrackerL1_companion_radio_ble_mishmesh_mm-v1.0.0_mc-v1.16.0-SHA
-      FIRMWARE_FILENAME="$1_mm-${MM_VER}_mc-${MC_VER}-${COMMIT_HASH}"
+  # e.g: WioTrackerL1_companion_radio_ble_mishmesh_mmUp-v0.2.2_mm-v1.7.0_mc-v1.18.0-SHA
+  FIRMWARE_FILENAME="$1_mmUp-${MMUP_VER}_mm-${MM_VER}_mc-${MC_VER}-${COMMIT_HASH}"
 
-      export PLATFORMIO_BUILD_FLAGS="${PLATFORMIO_BUILD_FLAGS} -DFIRMWARE_BUILD_DATE='\"${FIRMWARE_BUILD_DATE}\"' -DFIRMWARE_VERSION='\"${FIRMWARE_VERSION_STRING}\"' -DMISHMESH_VERSION='\"${MM_VER}\"'"
-      ;;
-    *)
-      # get FIRMWARE_VERSION, which should be provided by the environment
-      if [ -z "$FIRMWARE_VERSION" ]; then
-        echo "FIRMWARE_VERSION must be set in environment"
-        exit 1
-      fi
-
-      # set firmware version string
-      # e.g: v1.0.0-abcdef
-      FIRMWARE_VERSION_STRING="${FIRMWARE_VERSION}-${COMMIT_HASH}"
-
-      # craft filename
-      # e.g: RAK_4631_Repeater-v1.0.0-SHA
-      FIRMWARE_FILENAME="$1-${FIRMWARE_VERSION_STRING}"
-
-      # add firmware version info to end of existing platformio build flags in environment vars
-      export PLATFORMIO_BUILD_FLAGS="${PLATFORMIO_BUILD_FLAGS} -DFIRMWARE_BUILD_DATE='\"${FIRMWARE_BUILD_DATE}\"' -DFIRMWARE_VERSION='\"${FIRMWARE_VERSION_STRING}\"'"
-      ;;
+  export PLATFORMIO_BUILD_FLAGS="${PLATFORMIO_BUILD_FLAGS} -DFIRMWARE_BUILD_DATE='\"${FIRMWARE_BUILD_DATE}\"' -DFIRMWARE_VERSION='\"${FIRMWARE_VERSION_STRING}\"' -DMISHMESH_VERSION='\"${MM_VER}\"' -DMISHMESHUP_VERSION='\"${MMUP_VER}\"'" 
+  ;;
   esac
 
   # disable debug flags if requested

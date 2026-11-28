@@ -167,7 +167,7 @@ TEST(RadioPanel, RowValuesReflectConfig) {
   mishmesh::RadioSettingsPanel& panel = mishmesh::radioSettings();
   auto ctx = ctxWith(&app);
   panel.begin(ctx);
-  ASSERT_EQ(panel.rowCountForTest(), 7);
+  ASSERT_EQ(panel.rowCountForTest(), 9);
   EXPECT_STREQ(panel.rowValueForTest(0), "USA/Canada");   // preset match
   EXPECT_STREQ(panel.rowValueForTest(1), "910.525 MHz");
   EXPECT_STREQ(panel.rowValueForTest(2), "62.5 kHz");

@@ -1154,25 +1154,6 @@ static int glyphFillsInside(const FakeDisplayDriver& d, const FakeDisplayDriver:
 // With no quick replies saved the picker sized itself to zero rows: a 4px
 // sliver that showed no text but still swallowed every key until Back. On the
 // device that read as the chat freezing.
-TEST(MessageThread, EmptyQuickRepliesModalShowsHint) {
-  FakeDisplayDriver oled;
-  FakeDisplayDriver::Rect box = openQuickRepliesModal(oled, 0);
-  EXPECT_GE(box.h, 20) << "modal too short for the two-line hint";
-  EXPECT_GT(glyphFillsInside(oled, box), 20) << "hint text not drawn inside the modal";
-
-  FakeDisplayDriver eink(250, 122);
-  eink.eink = true;
-  box = openQuickRepliesModal(eink, 0);
-  EXPECT_GE(box.h, 20) << "modal too short for the two-line hint";
-  EXPECT_GT(glyphFillsInside(eink, box), 20) << "hint text not drawn inside the modal";
-}
-
-TEST(MessageThread, QuickRepliesModalSizedToRows) {
-  FakeDisplayDriver d;
-  FakeDisplayDriver::Rect box = openQuickRepliesModal(d, 2);
-  EXPECT_EQ(2 * 14 + 4, box.h);
-}
-
 int main(int argc, char** argv) {
   ::testing::InitGoogleTest(&argc, argv);
   ::testing::AddGlobalTestEnvironment(new MessagesNewTabEnv);

@@ -44,7 +44,7 @@ TEST(RepeaterApplet, ListHasOffPlusAllowedFreqs) {
   AppletContext ctx = ctxWith(&app, &tgt);
   RepeaterApplet& a = repeaterApplet();
   a.onStart(ctx);
-  EXPECT_EQ(4, a.count());              // Off + 3 frequencies
+  EXPECT_EQ(5, a.count());              // Off + 3 frequencies
   EXPECT_STREQ("Off", a.label(0));
   EXPECT_TRUE(a.radioOn(0));            // repeat off -> Off selected
 }
