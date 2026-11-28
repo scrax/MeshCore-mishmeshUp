@@ -1,30 +1,24 @@
 <p align="center">
-  <img src="mishmesh/docs/img/logo.png" alt="mishmesh" width="420">
+  <img src="mishmesh/docs/img/logo.png" alt="mishmesh" width="420"> <bold>UP</bold>
 </p>
 
 <p align="center"><b>Standalone companion firmware for MeshCore radios.</b></p>
 
-<p align="center">
+<!--p align="center">
   <a href='https://ko-fi.com/W3V222VPDT' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi6.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
-</p>
-
-This is a fork of [MeshCore](https://github.com/meshcore-dev/MeshCore) that adds
-**mishmesh**, a standalone user interface. MeshCore's companion
+</p-->
+This is a fork of [mishmesh](https://github.com/burakcan/MeshCore-mishmesh) that adds
+**mishmeshUP**, to try and test new features added to a standalone user interface. MeshCore's companion
 firmware normally leans on a paired phone for most things; mishmesh
 puts messaging, contacts, and configuration on the device, so the radio is
-useful on its own and the phone is optional. It can currently do almost everything
-without a phone.
+useful on its own and the phone is optional. Mishmesh Up adds more features and optimized battery use for max duration.
 
-It targets the Seeed Wio Tracker L1 / L1 Pro (128x64 OLED), the Wio Tracker
-L1 E-Ink (2.13", 250x122), which also gets portrait orientation, a larger
-interface size, and a face left on the glass while the panel sleeps, and the
-GAT562 30S Mesh Kit (128x64 OLED, with the joystick and buzzer populated).
-In theory we can support more devices with enough buttons.
+It targets the Seeed Wio Tracker L1 / L1 Pro (128x64 OLED) only for now (my own device).
 
 The underlying MeshCore firmware is mostly unchanged; see [About MeshCore](#about-meshcore)
 below.
 
-### Screens
+### Screens (from mishmesh)
 
 <table>
   <tr>
@@ -54,6 +48,26 @@ below.
   </tr>
 </table>
 
+### mishmeshUP features
+
+- **Positioning** - GPS, Waipoints, Trail Rec, LiveShare tabs. User can see
+  coordinates, save a waypoint, share it's location with selected uers or group,
+  navigate to a node or a waypoint, save trail, al with a direct home shortcut 
+  (up key) user selectable.
+- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
+  and other traffic infos in one place with data and charts.
+- **OffGrid toggle in radio settings** - To turn the node in a repeater
+  when not in range.
+- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
+  and other traffic infos in one place with data and charts.
+- **Batttery optimizations** - RX powersaver from EasySkyMesh, RX boost toggle
+  exposed in Ui, auto TX delay based on signal power and network traffic.
+- **LAyout and UI clean up** - reduced clutter in menu list moved about in settings
+  list, made submenu and unified thing in tabbed applet where needed (radio and  positioning)
+
+---
+ underhere it continue with the original mishmesh readme:
+----
 ### mishmesh features
 
 - **Messaging** - direct messages, channels, and room servers, with delivery
