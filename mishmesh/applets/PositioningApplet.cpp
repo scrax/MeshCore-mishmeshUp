@@ -312,7 +312,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
                "Select: turn on", DisplayDriver::LIGHT, TextAlign::Center);
     return 1000;
   }
-  
+
   bool fix = _app->gpsHasFix();
   int bottom = y + h;
 
@@ -367,7 +367,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
 
   // --- Row 3: Altitude (body, left) ---
   if (fix)
-    snprintf(buf, sizeof(buf), "ALTITUDE: %d m", (int)(_app->gpsAltitudeM() + 0.5f));
+    snprintf(buf, sizeof(buf), "ALTITUDE: %dm", (int)(_app->gpsAltitudeM() + 0.5f));
   else
     snprintf(buf, sizeof(buf), "NO FIX YET...");
   c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);

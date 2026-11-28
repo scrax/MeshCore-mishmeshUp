@@ -42,7 +42,7 @@ int AboutApplet::renderBody(Canvas& c, int x, int y, int w, int h) {
   char ver0[24], ver1[24], ver2[24];
   snprintf(ver0, sizeof(ver0), "MeshCore: %s", FIRMWARE_VERSION);
   snprintf(ver1, sizeof(ver1), "mishmesh: %s", MISHMESH_VERSION);
-  snprintf(ver2, sizeof(ver2), "Edo: v2 mmUp: %s" , SCRAXED_VERSION);
+  snprintf(ver2, sizeof(ver2), "Edo:v2 mmUp:%s" , SCRAXED_VERSION);
 
   const char* lines[] = {
     "Support developer:",
