@@ -27,7 +27,7 @@ void AppMenuApplet::onStart(AppletContext& ctx) {
   for (const AppletRegistration* r = registeredApplets(); r; r = r->next) {
     if (r->placement != Placement::AppMenu && r->placement != Placement::LaunchOnly) continue;
     if (_count >= MAX_ENTRIES) continue;
-    if (isHomeShortcut(r)) continue;         // ← nascondi se è un shortcut
+    if (isHomeShortcut(r)) continue;         // ← hide if shortcut
     int i = _count++;
     while (i > 0 && _entries[i - 1]->order > r->order) {
       _entries[i] = _entries[i - 1];

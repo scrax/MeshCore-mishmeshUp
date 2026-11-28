@@ -183,7 +183,7 @@ void PositioningApplet::onStart(AppletContext& ctx) {
   _tabs.addTab("GPS",   (uint16_t)Icon::Gps);
   _tabs.addTab("Waypoints",  (uint16_t)Icon::Star);
   _tabs.addTab("Trail Rec.", (uint16_t)Icon::Hourglass);
-  _tabs.addTab("Share Loc.", (uint16_t)Icon::Message);
+  _tabs.addTab("Live Share", (uint16_t)Icon::Message);
   _tab = TAB_GPS;
   _tabs.setSelected(0);
 
