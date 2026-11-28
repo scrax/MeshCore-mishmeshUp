@@ -9,5 +9,5 @@
 #define MISHMESH_VERSION "v1.7.0"
 #endif
 #ifndef MISHMESHUP_VERSION
-#define MISHMESHUP_VERSION "v0.2.2"
+#define MISHMESHUP_VERSION "v0.3.0"
 #endif   
