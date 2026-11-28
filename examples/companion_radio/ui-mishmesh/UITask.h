@@ -218,6 +218,9 @@ class UITask : public AbstractUITask, public mishmesh::AppServices, public mishm
 #endif
 
 public:
+  // screenshoot from MeshCore-Solo
+  bool hasDisplay() const { return _display != nullptr; }
+  DisplayDriver* getDisplay() { return _display; }
   UITask(mesh::MainBoard* board, MultiSerialInterface* interfaceManager)
       : AbstractUITask(board, interfaceManager),
         _display(nullptr), _sensors(nullptr), _node_prefs(nullptr),

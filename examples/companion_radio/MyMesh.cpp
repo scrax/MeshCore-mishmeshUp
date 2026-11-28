@@ -72,6 +72,9 @@
 #define CMD_GET_DEFAULT_FLOOD_SCOPE   64
 #define CMD_SEND_RAW_PACKET           65
 #define CMD_RUN_CLI_COMMAND           66  // v14+
+// from MESHCORE-SOLO it works with their webpage:
+// https://marekzegare4.github.io/Solo-tools/
+#define CMD_GET_SCREENSHOT            0x7E  // v14+, screenshot over USB
 
 // Stats sub-types for CMD_GET_STATS
 #define STATS_TYPE_CORE               0
@@ -108,6 +111,7 @@
 #define RESP_CODE_CHANNEL_DATA_RECV   27
 #define RESP_CODE_DEFAULT_FLOOD_SCOPE 28
 #define RESP_CODE_CLI_REPLY           29  // v14+, a reply to CMD_RUN_CLI_COMMAND
+#define RESP_CODE_SCREENSHOT          0x7E  // reply to CMD_GET_SCREENSHOT
 
 #define MAX_CHANNEL_DATA_LENGTH       (MAX_FRAME_SIZE - 9)
 
@@ -2722,6 +2726,10 @@ void MyMesh::handleCmdFrame(size_t len) {
     } else {
       writeErrFrame(ERR_CODE_TABLE_FULL);
     }
+  } else if (cmd_frame[0] == CMD_GET_SCREENSHOT) {
+#ifdef ENABLE_SCREENSHOT
+    handleScreenshotRequest();
+#endif
   } else {
     writeErrFrame(ERR_CODE_UNSUPPORTED_CMD);
     MESH_DEBUG_PRINTLN("ERROR: unknown command: %02X", cmd_frame[0]);
@@ -3187,5 +3195,7 @@ void MyMesh::logRx(mesh::Packet* pkt, int len, float score) {
   }
 #endif
 }
+
+#include "MyMeshScreenshot.h"  //from meshcore solo
 // [/mishmesh]
 

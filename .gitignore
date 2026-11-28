@@ -29,3 +29,4 @@ tools/mishmesh-shots/
 # Python bytecode and generated font review sheets
 __pycache__/
 mishmesh/text/fonts/*preview*.png
+tools/pngs/

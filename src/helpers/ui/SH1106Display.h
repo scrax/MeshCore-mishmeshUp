@@ -55,5 +55,13 @@ public:
   void endFrame() override;
   // [mishmesh]
   void blitColumnMajor1bpp(const uint8_t* buf, int w, int h) override;
+#ifdef ENABLE_SCREENSHOT
+  const uint8_t* getBuffer() override { return display.getBuffer(); }
+  uint16_t getBufferSize() override { return (uint16_t)((width() * height()) / 8); }
+  uint8_t getDisplayType() override { return 0; }
+  int screenshotWidth()    override { return width(); }
+  int screenshotHeight()   override { return height(); }
+  uint8_t screenshotRotation() override { return 0; }
+#endif
   // [/mishmesh]
 };

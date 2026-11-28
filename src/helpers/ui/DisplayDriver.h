@@ -164,5 +164,13 @@ public:
   // a couple of flashing seconds and resets the panel. No-op where the
   // distinction does not exist.
   virtual void refreshFull() {}
+#ifdef ENABLE_SCREENSHOT
+  virtual const uint8_t* getBuffer() { return nullptr; }
+  virtual uint16_t getBufferSize() { return 0; }
+  virtual uint8_t getDisplayType() { return 0; }
+  virtual int screenshotWidth()    { return width(); }
+  virtual int screenshotHeight()   { return height(); }
+  virtual uint8_t screenshotRotation() { return 0; }
+#endif
   // [/mishmesh]
 };

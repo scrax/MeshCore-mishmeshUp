@@ -385,6 +385,11 @@ public:
 private:
   void writeOKFrame();
   void writeErrFrame(uint8_t err_code);
+#ifdef ENABLE_SCREENSHOT
+  void handleScreenshotRequest();
+  void sendScreenshotResponse(uint8_t displayType, uint8_t rotation, uint16_t width, uint16_t height,
+                              const uint8_t* buffer, uint32_t bufferSize);
+#endif
   void writeDisabledFrame();
   void writeContactRespFrame(uint8_t code, const ContactInfo &contact);
   void updateContactFromFrame(ContactInfo &contact, uint32_t& last_mod, const uint8_t *frame, int len);
