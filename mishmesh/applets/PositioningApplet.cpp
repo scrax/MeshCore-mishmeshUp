@@ -326,7 +326,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
 #else
   snprintf(buf, sizeof(buf), "SATS %d", _app->gpsSatellites());
 #endif
-  c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
+  c.drawText(fontCaption(), 2, y, buf, DisplayDriver::LIGHT);
 
   char coord[30];
   if (fix)
@@ -334,7 +334,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
              (double)_app->gpsLatitude(), (double)_app->gpsLongitude());
   else
     snprintf(coord, sizeof(coord), "--.----,--.----");
-  c.drawText(fontBody(), w - 3, y, coord, DisplayDriver::LIGHT, TextAlign::Right);
+  c.drawText(fontBody(), w, y, coord, DisplayDriver::LIGHT, TextAlign::Right);
   y += rowH + 1;
 
   // --- Sky compass: fills remaining height, 1px margin, right-aligned ---
@@ -355,15 +355,15 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
     float kmh = _app->gpsSpeedKmh();
     char spd[8];
     snprintf(spd, sizeof(spd), "%d", (int)(kmh + 0.5f));
-    c.drawText(fontNum(), 3, y, spd, DisplayDriver::LIGHT);
+    c.drawText(fontNum(), 3, y - 2 , spd, DisplayDriver::LIGHT);
     int spdW = c.textWidth(fontNum(), spd);
-    c.drawText(fontBody(), 3 + spdW + 2, y + heroH - c.fontHeight(fontBody()),
+    c.drawText(fontBody(), 3 + spdW + 2, y + heroH - c.fontHeight(fontBody()) - 2 ,
                "km/h", DisplayDriver::LIGHT);
   } else {
     c.drawText(fontBody(), 3, y + heroH/2 - c.fontHeight(fontBody())/2,
                "Searching…", DisplayDriver::LIGHT);
   }
-  y += heroH + 2;
+  y += heroH + 1;
 
   // --- Row 3: Altitude (body, left) ---
   if (fix)
@@ -371,7 +371,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
   else
     snprintf(buf, sizeof(buf), "NO FIX YET...");
   c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
-  y += capH;
+  y += capH + 2;
 
   // --- Row 4: Nav (body, left) ---
   auto& nav = navTarget();
@@ -381,7 +381,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
     float brg = geoBearingDeg(_lat, _lon, nav.lat(), nav.lon());
     snprintf(buf, sizeof(buf), "DESTINATION:%s %3.0f°", v, brg);
     c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
-    y += capH;
+    y += capH +2 ;
   }
 
   // --- Bottom row: HDOP + TTFF (caption, only when fix) ---
@@ -397,7 +397,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
                (unsigned long)((millis() - sky->start_ms) / 1000));
     else
       snprintf(buf, sizeof(buf), "HDOP %.1f", sky->hdop > 0 ? sky->hdop : 0);
-    c.drawText(fontCaption(), 3, bottom - capH - 1, buf, DisplayDriver::LIGHT);
+    c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
   }
 #endif
   return 1000;

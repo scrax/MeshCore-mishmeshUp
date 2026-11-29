@@ -10,8 +10,8 @@
 #define FIRMWARE_VERSION "unknown"
 #endif
 
-#ifndef SCRAXED_VERSION
-#define SCRAXED_VERSION "v0.2"
+#ifndef MISHMESHUP_VERSION
+#define MISHMESHUP_VERSION "unknown"
 #endif
 
 namespace mishmesh {
@@ -42,7 +42,7 @@ int AboutApplet::renderBody(Canvas& c, int x, int y, int w, int h) {
   char ver0[24], ver1[24], ver2[24];
   snprintf(ver0, sizeof(ver0), "MeshCore: %s", FIRMWARE_VERSION);
   snprintf(ver1, sizeof(ver1), "mishmesh: %s", MISHMESH_VERSION);
-  snprintf(ver2, sizeof(ver2), "Edo:v2 mmUp:%s" , SCRAXED_VERSION);
+  snprintf(ver2, sizeof(ver2), "Edo:v2 mmUp:%s" , MISHMESHUP_VERSION);
 
   const char* lines[] = {
     "Support developer:",

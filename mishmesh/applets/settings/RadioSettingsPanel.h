@@ -35,8 +35,14 @@ private:
     const RadioConfig* cfg = nullptr;
     const AppServices* app = nullptr;
     mutable char vbuf[24];
-    enum Row : int { Preset, Freq, Bw, Sf, Cr, Tx, Repeater, RxPS, RxGain, ROW_COUNT };
-    int count() const override { return ROW_COUNT; }
+    enum Row : int { Preset, Freq, Bw, Sf, Cr, Tx, RxPS, RxGain, Repeater, ROW_COUNT };
+    int count() const override {
+#ifdef CUSTOM_OFF_GRID
+      return ROW_COUNT;   // 9 rows, Repeater included
+#else
+      return ROW_COUNT - 1;  // 8 rows, Repeater hidden
+#endif
+    }
     const char* label(int i) const override;
     const char* value(int i) const override;
   } _model;
@@ -47,7 +53,8 @@ private:
   void editFrequency();
   void editTxPower();
 
-  RadioConfig  _staged{915.0f, 250.0f, 10, 5, 20, false, true, true};
+  // RadioConfig  _staged{915.0f, 250.0f, 10, 5, 20, false, true, true};
+  RadioConfig  _staged{869.618f, 62.5f, 8, 8, 14, false, true, true};
   bool         _dirty = false;
   AppServices* _app = nullptr;
   AppletHost*  _host = nullptr;

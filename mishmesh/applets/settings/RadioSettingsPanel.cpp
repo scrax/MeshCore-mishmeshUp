@@ -20,9 +20,9 @@ const char* RadioSettingsPanel::Model::label(int i) const {
     case 3: return "Spreading factor";
     case 4: return "Coding rate";
     case 5: return "Transmit power";
-    case 6: return "Repeater";
-    case 7: return "RX Power Save";
-    case 8: return "RX Boosted Gain";
+    case 6: return "RX Power Save";
+    case 7: return "RX Boosted Gain";
+    case 8: return "Repeater";
     default: return "Repeater";
   }
 }
@@ -38,14 +38,12 @@ const char* RadioSettingsPanel::Model::value(int i) const {
       return formatRadioField(vbuf, sizeof(vbuf), i, *cfg);
     case 5:
       return formatTxPower(vbuf, sizeof(vbuf), cfg->txPowerDbm, app ? app->txPaTable() : nullptr);
-    case 6:
+    case 6: return cfg->rxps_enabled ? "On" : "Off";
+    case 7: return cfg->rxgain_enabled ? "On" : "Off";
+    case 8:
       if (cfg->repeater) { snprintf(vbuf, sizeof(vbuf), "%.3f MHz", cfg->freqMhz); return vbuf; }
       return "Off";
-    case 7: return cfg->rxps_enabled ? "On" : "Off";
-    case 8: return cfg->rxgain_enabled ? "On" : "Off";
-    default:   // Repeater: Off, or the active off-grid frequency
-      if (cfg->repeater) { snprintf(vbuf, sizeof(vbuf), "%.3f MHz", cfg->freqMhz); return vbuf; }
-      return "Off";
+    default: return "";
   }
 }
 
@@ -144,16 +142,16 @@ bool RadioSettingsPanel::onInput(InputEvent ev) {
       return true;
     case 5: editTxPower(); return true;
     case 6:
-      repeaterApplet().configure(this);
-      if (_host) _host->push(&repeaterApplet());
-      return true;
-    case 7:
       _staged.rxps_enabled = !_staged.rxps_enabled;
       _dirty = true;
       return true;
-    case 8:
+    case 7:
       _staged.rxgain_enabled = !_staged.rxgain_enabled;
       _dirty = true;
+      return true;
+    case 8:
+      repeaterApplet().configure(this);
+      if (_host) _host->push(&repeaterApplet());
       return true;
     default:
       repeaterApplet().configure(this);
