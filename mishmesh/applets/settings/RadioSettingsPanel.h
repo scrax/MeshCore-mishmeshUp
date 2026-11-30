@@ -37,11 +37,7 @@ private:
     mutable char vbuf[24];
     enum Row : int { Preset, Freq, Bw, Sf, Cr, Tx, RxPS, RxGain, Repeater, ROW_COUNT };
     int count() const override {
-#ifdef CUSTOM_OFF_GRID
-      return ROW_COUNT;   // 9 rows, Repeater included
-#else
-      return ROW_COUNT - 1;  // 8 rows, Repeater hidden
-#endif
+    return ROW_COUNT;
     }
     const char* label(int i) const override;
     const char* value(int i) const override;

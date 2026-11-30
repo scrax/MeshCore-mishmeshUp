@@ -16,12 +16,19 @@ static const char* INFO =
 RepeaterApplet::RepeaterApplet() : Applet("Repeater") {}
 
 int RepeaterApplet::count() const {
-  return 2 + (_app ? _app->repeatFreqCount() : 0);   // Off + freq + Custom
+  const int freqCount = _app ? _app->repeatFreqCount() : 0;
+#ifdef CUSTOM_OFF_GRID
+  return 1 + freqCount + 1;  // Off + frequencies + Custom
+#else
+  return 1 + freqCount;      // Off + frequencies
+#endif
 }
 
 const char* RepeaterApplet::label(int i) const {
   if (i == 0) return "Off";
+#ifdef CUSTOM_OFF_GRID
   if (i == count() - 1) return "Custom...";
+#endif
   snprintf(_lbl, sizeof(_lbl), "%.3f MHz", _app ? _app->repeatFreqMhz(i - 1) : 0.0f);
   return _lbl;
 }
@@ -30,7 +37,9 @@ bool RepeaterApplet::radioOn(int i) const {
   if (!_tgt) return i == 0;
   const RadioConfig& c = _tgt->stagedConfig();
   if (i == 0) return !c.repeater;
-  if (i == count() - 1) return c.repeater;   // Custom = attivo se repeater on
+#ifdef CUSTOM_OFF_GRID
+  if (i == count() - 1) return c.repeater;
+#endif
   if (!c.repeater || !_app) return false;
   return fabsf(_app->repeatFreqMhz(i - 1) - c.freqMhz) < 0.001f;
 }
@@ -76,7 +85,8 @@ bool RepeaterApplet::onInput(InputEvent ev) {
       if (!c.repeater) return true;
       if (_app) { float s = _app->savedRepeatFreq(); if (s > 0.0f) _tgt->stageFrequency(s); }
       _tgt->stageRepeater(false);
-    } else if (i == count() - 1) {
+ #ifdef CUSTOM_OFF_GRID
+   } else if (i == count() - 1) {
       if (!c.repeater && _app) _app->setSavedRepeatFreq(c.freqMhz);
       _tgt->stageRepeater(true);
       char buf[12];
@@ -84,7 +94,8 @@ bool RepeaterApplet::onInput(InputEvent ev) {
       keypadApplet().configure(buf, 8, "Freq (MHz)", onCustomFreqDone, this);
       if (_host) _host->push(&keypadApplet());
       return true;
-    } else {
+#endif
+   } else {
       // Scorciatoia predefinita
       float f = _app ? _app->repeatFreqMhz(i - 1) : 0.0f;
       if (c.repeater && fabsf(c.freqMhz - f) < 0.001f) return true;

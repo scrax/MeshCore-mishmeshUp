@@ -872,10 +872,10 @@ bool RadioApplet::onInput(InputEvent ev) {
         return true;
       }
       if (ev == InputEvent::Select) { _sonarPicking = true; _sonarPick.resetSelection(); return true; }
-      if (ev == InputEvent::NavLeft || ev == InputEvent::NavRight) {
+      if (ev == InputEvent::NavUp || ev == InputEvent::NavDown) {
         int n = sonarRepeaterCount() + 1;
         if (n > 0) {
-          _sonarTarget = (_sonarTarget + (ev == InputEvent::NavRight ? 1 : n - 1)) % n;
+          _sonarTarget = (_sonarTarget + (ev == InputEvent::NavDown ? 1 : n - 1)) % n;
           _sonarPingCount = 0;
           _sonarMissCount = 0;
           _sonarNextPing = 0;
