@@ -18,6 +18,62 @@ It targets the Seeed Wio Tracker L1 / L1 Pro (128x64 OLED) only for now (my own 
 The underlying MeshCore firmware is mostly unchanged; see [About MeshCore](#about-meshcore)
 below.
 
+### Screens (from mishmeshUP)
+
+<table>
+  <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/home.png" width="240"><br><sub>Home</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/appmenu_v0.3.0.png" width="240"><br><sub>App menu</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/home_setting.png" width="240"><br><sub>Home settings</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/GPSfixNOPOS.png" width="240"><br><sub>GPS sky view</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/waypoints.png" width="240"><br><sub>Waypoints</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/trailrec.png" width="240"><br><sub>Trail Reording</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/shareloc.png" width="240"><br><sub>Share Location</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/games.png" width="240"><br><sub>Games</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/battery.png" width="240"><br><sub>Battery</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/airtime.png" width="240"><br><sub>Airtime</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/signal.png" width="240"><br><sub>Signal</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/traffic.png" width="240"><br><sub>Traffic</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/battery_chart.png" width="240"><br><sub>Battery chart</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/airtimetx_chart.png" width="240"><br><sub>AirtimeTX chart</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/airtimerx_chart.png" width="240"><br><sub>AirtimeRX chart</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/nf_chart.png" width="240"><br><sub>Noise FLoor chart</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/RSSI_chart.png" width="240"><br><sub>RSSI chart</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/snr_chart.png" width="240"><br><sub>SNR chart</sub></td>
+  </tr>
+</table>
+
+### mishmeshUP features
+
+- **Positioning** - GPS, Waipoints, Trail Rec, LiveShare tabs. User can see
+  coordinates, save a waypoint, share it's location with selected uers or group,
+  navigate to a node or a waypoint, save trail, al with a direct home shortcut 
+  (up key) user selectable.
+- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
+  and other traffic infos in one place with data and charts.
+- **OffGrid toggle in radio settings** - To turn the node in a repeater
+  when not in range.
+- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
+  and other traffic infos in one place with data and charts.
+- **Batttery optimizations** - RX powersaver from EasySkyMesh, RX boost toggle
+  exposed in Ui, auto TX delay based on signal power and network traffic.
+- **LAyout and UI clean up** - reduced clutter in menu list moved about in settings
+  list, made submenu and unified thing in tabbed applet where needed (radio and  positioning)
+
+---
+ underhere it continue with the original mishmesh readme:
+----
+
 ### Screens (from mishmesh)
 
 <table>
@@ -48,26 +104,6 @@ below.
   </tr>
 </table>
 
-### mishmeshUP features
-
-- **Positioning** - GPS, Waipoints, Trail Rec, LiveShare tabs. User can see
-  coordinates, save a waypoint, share it's location with selected uers or group,
-  navigate to a node or a waypoint, save trail, al with a direct home shortcut 
-  (up key) user selectable.
-- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
-  and other traffic infos in one place with data and charts.
-- **OffGrid toggle in radio settings** - To turn the node in a repeater
-  when not in range.
-- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
-  and other traffic infos in one place with data and charts.
-- **Batttery optimizations** - RX powersaver from EasySkyMesh, RX boost toggle
-  exposed in Ui, auto TX delay based on signal power and network traffic.
-- **LAyout and UI clean up** - reduced clutter in menu list moved about in settings
-  list, made submenu and unified thing in tabbed applet where needed (radio and  positioning)
-
----
- underhere it continue with the original mishmesh readme:
-----
 ### mishmesh features
 
 - **Messaging** - direct messages, channels, and room servers, with delivery
