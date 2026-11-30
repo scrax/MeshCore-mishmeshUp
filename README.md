@@ -18,6 +18,31 @@ It targets the Seeed Wio Tracker L1 / L1 Pro (128x64 OLED) only for now (my own 
 The underlying MeshCore firmware is mostly unchanged; see [About MeshCore](#about-meshcore)
 below.
 
+### mishmeshUP features added on top of mishmesh (below)
+
+- **Reorganized UI** The UI had some little changes to make all main features
+  available from the home page and user selectable. By default LEFT opens Contacts,
+  RIGHT opens Messages, DOWN opens shortcuts and UP opens Positioning, SELECT opens
+  the App Menu where we have other apps divided by category; Utility, Games and Settings.
+  No need to scroll big list of many items, most functions are grouped in their tabbed app.
+- **Positioning** - GPS, Waipoints, Trail Rec, LiveShare tabs. User can see
+  coordinates, save a waypoint, share it's location with selected nodes or group,
+  navigate to a node or a waypoint, save trail, all from a direct home shortcut 
+  (up key) user selectable.
+- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
+  and other traffic infos in one place with data and charts, sonar tab to ping a rpt
+  and hear an audio feedback.
+- **OffGrid toggle in radio settings** - To turn the node in a repeater
+  when not in range.
+- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
+  and other traffic infos in one place with data and charts.
+- **Batttery optimizations** - RX powersaver from EasySkyMesh, RX boost toggle
+  exposed in Ui, auto TX delay based on signal power and network traffic.
+- **Layout and UI clean up** - reduced clutter in menu list moved about in settings
+  list, made submenu and unified thing in tabbed applet where needed (radio and  positioning)
+- **Screenshot from web page** Ported the screenshot function from MeshCore Solo so it works
+  with their site too
+
 ### Screens (from mishmeshUP)
 
 <table>
@@ -42,38 +67,25 @@ below.
     <td align="center"><img src="mishmesh/docs/mmup/traffic.png" width="240"><br><sub>Traffic</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/sonar.png" width="240"><br><sub>Sonar</sub></td>
     <td align="center"><img src="mishmesh/docs/mmup/battery_chart.png" width="240"><br><sub>Battery chart</sub></td>
     <td align="center"><img src="mishmesh/docs/mmup/airtimetx_chart.png" width="240"><br><sub>AirtimeTX chart</sub></td>
-    <td align="center"><img src="mishmesh/docs/mmup/airtimerx_chart.png" width="240"><br><sub>AirtimeRX chart</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="mishmesh/docs/mmup/airtimerx_chart.png" width="240"><br><sub>AirtimeRX chart</sub></td>
     <td align="center"><img src="mishmesh/docs/mmup/nf_chart.png" width="240"><br><sub>Noise FLoor chart</sub></td>
     <td align="center"><img src="mishmesh/docs/mmup/RSSI_chart.png" width="240"><br><sub>RSSI chart</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="mishmesh/docs/mmup/snr_chart.png" width="240"><br><sub>SNR chart</sub></td>
+    <td align="center"><img src="mishmesh/docs/mmup/offgrid.png" width="240"><br><sub>Off Grid mode</sub></td>
+    <!--td align="center"><img src="mishmesh/docs/mmup/snr_chart.png" width="240"><br><sub>SNR chart</sub></td-->
   </tr>
 </table>
 
-### mishmeshUP features
-
-- **Positioning** - GPS, Waipoints, Trail Rec, LiveShare tabs. User can see
-  coordinates, save a waypoint, share it's location with selected uers or group,
-  navigate to a node or a waypoint, save trail, al with a direct home shortcut 
-  (up key) user selectable.
-- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
-  and other traffic infos in one place with data and charts.
-- **OffGrid toggle in radio settings** - To turn the node in a repeater
-  when not in range.
-- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
-  and other traffic infos in one place with data and charts.
-- **Batttery optimizations** - RX powersaver from EasySkyMesh, RX boost toggle
-  exposed in Ui, auto TX delay based on signal power and network traffic.
-- **LAyout and UI clean up** - reduced clutter in menu list moved about in settings
-  list, made submenu and unified thing in tabbed applet where needed (radio and  positioning)
-
 ---
- underhere it continue with the original mishmesh readme:
+ under here continue the original mishmesh README:
 ----
-
 ### Screens (from mishmesh)
 
 <table>
