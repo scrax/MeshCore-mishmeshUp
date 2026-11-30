@@ -188,7 +188,7 @@ SnakeApplet& snakeApplet() {
   return a;
 }
 
-MISHMESH_REGISTER_APPLET_ICON(&snakeApplet(), Placement::GamesMenu, "Snake", 1,
+MISHMESH_REGISTER_APPLET_ICON(&snakeApplet(), Placement::GamesMenu, "Snake", 3,
                               (uint16_t)Icon::Reload);   // curved loop reads as a curling snake
 
 }  // namespace mishmesh

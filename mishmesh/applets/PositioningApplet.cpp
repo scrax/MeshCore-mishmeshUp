@@ -13,7 +13,7 @@
 #include <mishmesh/applets/KeypadApplet.h>
 #include <stdio.h>
 #ifdef GPS_SKYVIEW
-#include <mishmesh/applets/SkyView.h>
+#include <mishmesh/applets/gps/SkyView.h>
 #endif
 
 namespace mishmesh {
