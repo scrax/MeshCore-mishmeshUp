@@ -32,8 +32,6 @@ below.
 - **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
   and other traffic infos in one place with data and charts, sonar tab to ping a rpt
   and hear an audio feedback.
-- **OffGrid toggle in radio settings** - To turn the node in a repeater
-  when not in range.
 - **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
   and other traffic infos in one place with data and charts.
 - **Batttery optimizations** - RX powersaver from EasySkyMesh, RX boost toggle
