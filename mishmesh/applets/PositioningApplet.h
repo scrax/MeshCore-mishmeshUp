@@ -20,6 +20,7 @@ public:
   class WptRows : public ListModel {
   public:
     PositioningApplet* a = nullptr;
+    mutable char _buf[WaypointStore::CAPACITY][12];
     int count() const override;
     const char* label(int i) const override;
     uint16_t icon(int i) const override;
@@ -66,10 +67,12 @@ private:
   int              _heading = 0;
   char             _renameBuf[WaypointStore::NAME_LEN + 1];
   int              _trailSel = 0;
+ 
   // Trail tab as scrollable list
   class TrailRows : public ListModel {
   public:
     PositioningApplet* a = nullptr;
+    mutable char _buf[4][24];
     int count() const override;
     const char* label(int i) const override;
     uint16_t icon(int i) const override;
@@ -81,6 +84,7 @@ private:
   class ShareRows : public ListModel {
   public:
     PositioningApplet* a = nullptr;
+    mutable char _buf[4][24];
     int count() const override;
     const char* label(int i) const override;
     uint16_t icon(int i) const override;

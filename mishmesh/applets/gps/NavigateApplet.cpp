@@ -41,20 +41,6 @@ static void fillTri(Canvas& c, float x0, float y0, float x1, float y1, float x2,
   }
 }
 
-// Arrow head ("kite" with a notched tail) of radius r, pointing `deg` clockwise from up.
-static void drawArrow(Canvas& c, int cx, int cy, int r, float deg) {
-  float t = deg * 3.14159265f / 180.0f;
-  float dx = sinf(t), dy = -cosf(t);   // forward (screen coords)
-  float rx = -dy, ry = dx;             // right-hand perpendicular
-  float R = (float)r;
-  float tipX = cx + dx * R,           tipY = cy + dy * R;
-  float lX = cx - dx * R * 0.7f - rx * R * 0.6f, lY = cy - dy * R * 0.7f - ry * R * 0.6f;
-  float rX = cx - dx * R * 0.7f + rx * R * 0.6f, rY = cy - dy * R * 0.7f + ry * R * 0.6f;
-  float nX = cx - dx * R * 0.25f,     nY = cy - dy * R * 0.25f;
-  fillTri(c, tipX, tipY, lX, lY, nX, nY);
-  fillTri(c, tipX, tipY, nX, nY, rX, rY);
-}
-
 int NavigateApplet::onRender(Canvas& c) {
   int w = c.width(), h = c.height();
   const Font* body = fontBody();
@@ -98,7 +84,7 @@ int NavigateApplet::onRender(Canvas& c) {
   int midTop = rowH + 2, midBot = h - rowH - 2;
   int r = (midBot - midTop) / 2;
   if (r > w / 4) r = w / 4;
-  drawArrow(c, w - r - 6, (midTop + midBot) / 2, r, angle);
+  c.drawArrow(w - r - 6, (midTop + midBot) / 2, r, angle);
 
   // Distance: the number in the big digit font, the unit beneath in body type
   // (fontNum has no letters).

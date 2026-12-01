@@ -156,6 +156,10 @@ public:
   typedef bool (*EmojiZeroWidthFn)(uint16_t key);
   static void setEmojiRenderer(const mf_font_s* font, EmojiLookupFn lookup,
                                EmojiZeroWidthFn zeroWidth);
+  void fillTri(float x0, float y0, float x1, float y1, float x2, float y2,
+               DisplayDriver::Color color = DisplayDriver::LIGHT);
+  void drawArrow(int cx, int cy, int r, float deg,
+                 DisplayDriver::Color color = DisplayDriver::LIGHT);
 };
 
 }  // namespace mishmesh

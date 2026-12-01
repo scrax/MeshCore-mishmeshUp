@@ -1,6 +1,7 @@
 #include <mishmesh/core/Applet.h>
 #if MISHMESH_GPS_NAV
 #include <mishmesh/applets/gps/LiveShare.h>
+#include <mishmesh/applets/gps/NavTarget.h>
 #endif
 #include <mishmesh/applets/HomeApplet.h>
 #include <mishmesh/applets/PositioningApplet.h>
@@ -12,11 +13,11 @@
 #include <mishmesh/core/MessagesService.h>
 #include <mishmesh/core/TimeFormat.h>
 #include <mishmesh/core/UiPrefs.h>
+#include <mishmesh/core/Geo.h>   
 #include <mishmesh/sound/SoundEngine.h>
 #include <mishmesh/text/Fonts.h>
 #include <stdio.h>
 #include <string.h>
-
 namespace mishmesh {
 
 #if MISHMESH_GPS_NAV
@@ -147,50 +148,74 @@ static void triUp(Canvas& c, int x, int y) {
     c.drawTextEllipsized(fontBody(), 2, ty, xr - 4,
                          _app ? _app->nodeName() : "", DisplayDriver::LIGHT);
 
-  // --- clock / date / unread, left-aligned ---
+  // --- date / clock / unread, left-aligned ---
   uint32_t t = _app ? _app->epochSeconds() : 0;
   int16_t off = _app ? _app->tzOffsetMinutes() : 0;
   LocalTime lt = applyTz(t, off);
-  char clock[12];
-  formatClock(clock, sizeof(clock), lt, _app ? _app->timeFormat12h() : false);
-  // fontNum's atlas is digits/':'/'.' only - split the 12h AM/PM suffix off and
-  // render it in fontBody, or it comes out as missing-glyph blocks.
-  char* suffix = strchr(clock, ' ');
-  if (suffix) *suffix++ = 0;
-  // fontNum is 16px, sized for a 64px-tall panel. On a taller one it reads as an
-  // afterthought, so magnify it - whole multiples of a bitmap glyph are exact, so
-  // the clock stays as sharp as everything around it. The vertical budget still
-  // has to clear the hint bar: clock + date + unread all sit above it. Width is
-  // its own limit: a 122px portrait panel is tall enough to ask for scale 2 and
-  // too narrow to hold it, which used to draw "16:00" as a clipped "16:0".
-  const int numAvail = w - 2 * MARGIN - (suffix ? c.textWidth(fontBody(), suffix) + 3 : 0);
-  const int numScale = c.fitScale(fontNum(), clock, numAvail, numScaleCap(c));
-  const int numH = c.fontHeightScaled(fontNum(), numScale);
+
+  // Date ABOVE the clock to free the right side for the nav arrow.
   int cy = BAR_H + 4;
-  c.drawTextScaled(fontNum(), MARGIN, cy, clock, DisplayDriver::LIGHT, numScale);
-  if (suffix) {
-    int sx = MARGIN + c.textWidthScaled(fontNum(), clock, numScale) + 3;
-    int sy = cy + numH - c.fontHeight(fontBody());   // baseline-align
-    c.drawText(fontBody(), sx, sy, suffix, DisplayDriver::LIGHT);
-  }
-  int dy = cy + numH + 2;
   if (t) {
     char date[24];
     DateFormat df = _app ? (DateFormat)_app->dateFormat() : DateFormat::DMY;
     formatShortDate(date, sizeof(date), lt, df);
-    c.drawText(fontBody(), MARGIN, dy, date, DisplayDriver::LIGHT);
+    c.drawText(fontBody(), MARGIN, cy, date, DisplayDriver::LIGHT);
+    cy += c.fontHeight(fontBody()) + 2;
   }
+
+  // Nav arrow state (computed before clock to reserve space).
+  bool navActive = false;
+  float navDeg = 0;
+#if MISHMESH_GPS_NAV
+  if (navTarget().active() && _app && _app->gpsHasFix()) {
+    int32_t lat, lon;
+    if (_app->gpsPosition1e6(lat, lon)) {
+      float bearing = geoBearingDeg(lat, lon, navTarget().lat(), navTarget().lon());
+      float heading = (float)_app->gpsHeadingDeg();
+      navDeg = (_app->gpsSpeedKmh() >= GEO_MIN_HEADING_KMH)
+                 ? geoRelativeAngle(bearing, heading) : bearing;
+      navActive = true;
+    }
+  }
+#endif
+  const int arrowReserve = navActive ? 28 : 0;
+
+  char clock[12];
+  formatClock(clock, sizeof(clock), lt, _app ? _app->timeFormat12h() : false);
+  char* suffix = strchr(clock, ' ');
+  if (suffix) *suffix++ = 0;
+
+  const int numAvail = w - 2 * MARGIN - arrowReserve
+      - (suffix ? c.textWidth(fontBody(), suffix) + 3 : 0);
+  const int numScale = c.fitScale(fontNum(), clock, numAvail, numScaleCap(c));
+  const int numH = c.fontHeightScaled(fontNum(), numScale);
+  c.drawTextScaled(fontNum(), MARGIN, cy, clock, DisplayDriver::LIGHT, numScale);
+  if (suffix) {
+    int sx = MARGIN + c.textWidthScaled(fontNum(), clock, numScale) + 3;
+    int sy = cy + numH - c.fontHeight(fontBody());
+    c.drawText(fontBody(), sx, sy, suffix, DisplayDriver::LIGHT);
+  }
+  cy += numH + 2;
+
   if (_msgs && _msgs->totalNotifyUnread()) {
     char b[8];
     snprintf(b, sizeof(b), "%u", _msgs->totalNotifyUnread());
-    int uy = dy + c.fontHeight(fontBody()) + 2;
+    int uy = cy;
     int hintY = h - c.fontHeight(hintFont(c)) - 1;
-    if (uy + 13 <= hintY) {   // 12px glyph + 1px breathing room above the hint bar
+    if (uy + 13 <= hintY) {
       c.drawGlyph(iconFont(), MARGIN, uy, (uint16_t)Icon::Mail, DisplayDriver::LIGHT);
       c.drawText(fontBody(), MARGIN + 16, uy + 2, b, DisplayDriver::LIGHT);
     }
   }
 
+  // --- Nav arrow (right side, vertically centered) ---
+#if MISHMESH_GPS_NAV
+  if (navActive) {
+    int contentTop = BAR_H + 4;
+    int contentBot = h - c.fontHeight(hintFont(c)) - 2;
+    c.drawArrow(w - MARGIN - 12, (contentTop + contentBot) / 2, 12, navDeg);
+  }
+#endif
   // --- hint bar: <Left ⌃Up .App ⌄Tgl Right> ---
   {
     const Font* f = hintFont(c);

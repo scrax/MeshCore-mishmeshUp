@@ -387,4 +387,38 @@ void Canvas::drawXbm(int x, int y, const uint8_t* bits, int w, int h, DisplayDri
   _d->drawXbm(_ox + x, _oy + y, bits, w, h);
 }
 
+void Canvas::fillTri(float x0, float y0, float x1, float y1, float x2, float y2,
+                     DisplayDriver::Color color) {
+  const float px[3] = {x0, x1, x2}, py[3] = {y0, y1, y2};
+  int ymin = (int)floorf(fminf(y0, fminf(y1, y2)));
+  int ymax = (int)ceilf(fmaxf(y0, fmaxf(y1, y2)));
+  for (int y = ymin; y <= ymax; y++) {
+    float sy = y + 0.5f, lo = 1e9f, hi = -1e9f;
+    for (int i = 0; i < 3; i++) {
+      int j = (i + 1) % 3;
+      float ya = py[i], yb = py[j];
+      if ((sy < ya) == (sy < yb)) continue;
+      float x = px[i] + (sy - ya) / (yb - ya) * (px[j] - px[i]);
+      if (x < lo) lo = x;
+      if (x > hi) hi = x;
+    }
+    if (hi < lo) continue;
+    int xa = (int)floorf(lo), xb = (int)ceilf(hi);
+    fillRect(xa, y, xb - xa < 1 ? 1 : xb - xa, 1, color);
+  }
+}
+
+void Canvas::drawArrow(int cx, int cy, int r, float deg,
+                       DisplayDriver::Color color) {
+  float t = deg * 3.14159265f / 180.0f;
+  float dx = sinf(t), dy = -cosf(t);
+  float rx = -dy, ry = dx;
+  float R = (float)r;
+  float tipX = cx + dx * R,           tipY = cy + dy * R;
+  float lX = cx - dx * R * 0.7f - rx * R * 0.6f, lY = cy - dy * R * 0.7f - ry * R * 0.6f;
+  float rX = cx - dx * R * 0.7f + rx * R * 0.6f, rY = cy - dy * R * 0.7f + ry * R * 0.6f;
+  float nX = cx - dx * R * 0.25f,     nY = cy - dy * R * 0.25f;
+  fillTri(tipX, tipY, lX, lY, nX, nY, color);
+  fillTri(tipX, tipY, nX, nY, rX, rY, color);
+}
 }  // namespace mishmesh

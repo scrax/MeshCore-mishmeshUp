@@ -26,6 +26,18 @@ static const StaticListModel& actionModel() {
   return m;
 }
 
+// --- Helpers ---
+static void fmtDurLong(char* out, size_t cap, uint32_t secs) {
+  uint32_t d = secs / 86400;
+  uint32_t h = (secs % 86400) / 3600;
+  uint32_t m = (secs % 3600) / 60;
+  uint32_t s = secs % 60;
+  if (d > 0)       snprintf(out, cap, "%ud %uh %um", (unsigned)d, (unsigned)h, (unsigned)m);
+  else if (h > 0)  snprintf(out, cap, "%uh%02um", (unsigned)h, (unsigned)m);
+  else if (m > 0)  snprintf(out, cap, "%um%02us", (unsigned)m, (unsigned)s);
+  else             snprintf(out, cap, "%us", (unsigned)s);
+}
+
 // --- WptRows ---
 int PositioningApplet::WptRows::count() const {
   return a->_orderN + 2;
@@ -35,23 +47,23 @@ const char* PositioningApplet::WptRows::label(int i) const {
   static Waypoint w;
   if (i == 0) return "+ Mark here";
   if (i == 1) return "Nearby alert";
-  if (i < 1 || i > a->_orderN || !a->_store.get(a->_order[i - 2], w)) return "";
+  if (i < 2 || i > a->_orderN + 1 || !a->_store.get(a->_order[i - 2], w)) return "";
   return w.name;
 }
 
 uint16_t PositioningApplet::WptRows::icon(int i) const {
-  if (i ==  1) return (uint16_t)Icon::Bell;
+  if (i == 1) return (uint16_t)Icon::Bell;
   return (uint16_t)(i == 0 ? Icon::Plus : Icon::Gps);
 }
 
 const char* PositioningApplet::WptRows::value(int i) const {
   static Waypoint w;
-  static char buf[12];
   if (i == 1) return GpsAlerts::nearbyLabel(gpsAlerts().nearbyIndex());
-  if (i < 2 || i > a->_orderN +1 || !a->_havePos || !a->_store.get(a->_order[i - 2], w))
+  if (i < 2 || i > a->_orderN + 1 || !a->_havePos || !a->_store.get(a->_order[i - 2], w))
     return nullptr;
-  geoFormatDistance(buf, sizeof(buf), geoDistanceKm(a->_lat, a->_lon, w.lat1e6, w.lon1e6));
-  return buf;
+  geoFormatDistance(_buf[i - 2], sizeof(_buf[i - 2]),
+                    geoDistanceKm(a->_lat, a->_lon, w.lat1e6, w.lon1e6));
+  return _buf[i - 2];
 }
 
 // --- TrailRows ---
@@ -80,22 +92,18 @@ uint16_t PositioningApplet::TrailRows::icon(int i) const {
 }
 
 const char* PositioningApplet::TrailRows::value(int i) const {
-  static char buf[24];
   auto& tr = trailRecorder();
-  auto st = tr.state(*a->_app);
   switch (i) {
     case 0:
-      if (tr.recording()) return "STOP";
-      return "START";
+      return tr.recording() ? "STOP" : "START";
     case 1:
       return "";
     case 2:
-      snprintf(buf, sizeof(buf), "%u/%u", (unsigned)tr.count(), (unsigned)TrailRecorder::CAP);
-      return buf;
-    case 3: {
-      snprintf(buf, sizeof(buf), "%.2f km", tr.lengthKm());
-      return buf;
-    }
+      snprintf(_buf[i], sizeof(_buf[i]), "%u/%u", (unsigned)tr.count(), (unsigned)TrailRecorder::CAP);
+      return _buf[i];
+    case 3:
+      snprintf(_buf[i], sizeof(_buf[i]), "%.2f km", tr.lengthKm());
+      return _buf[i];
   }
   return "";
 }
@@ -126,7 +134,6 @@ uint16_t PositioningApplet::ShareRows::icon(int i) const {
 }
 
 const char* PositioningApplet::ShareRows::value(int i) const {
-  static char buf[24];
   auto& ls = liveShare();
   switch (i) {
     case 0:
@@ -136,11 +143,11 @@ const char* PositioningApplet::ShareRows::value(int i) const {
     case 2: {
       if (ls.active()) {
         uint32_t rem = ls.remainingSecs(millis());
-        snprintf(buf, sizeof(buf), "%um%02us", (unsigned)(rem/60), (unsigned)(rem%60));
+        fmtDurLong(_buf[i], sizeof(_buf[i]), rem);
       } else {
-        snprintf(buf, sizeof(buf), "%s", LiveShare::durationLabel(ls.durationIdx()));
+        snprintf(_buf[i], sizeof(_buf[i]), "%s", LiveShare::durationLabel(ls.durationIdx()));
       }
-      return buf;
+      return _buf[i];
     }
     case 3:
       return LiveShare::intervalLabel(ls.intervalIdx());
@@ -161,18 +168,6 @@ const char* PositioningApplet::Convos::label(int i) const {
 uint16_t PositioningApplet::Convos::icon(int i) const {
   ConvoView v;
   return (svc && svc->getConvo(i, v)) ? (uint16_t)(v.isChannel ? Icon::Users : Icon::User) : 0;
-}
-
-// --- Helpers ---
-static void fmtDurLong(char* out, size_t cap, uint32_t secs) {
-  uint32_t d = secs / 86400;
-  uint32_t h = (secs % 86400) / 3600;
-  uint32_t m = (secs % 3600) / 60;
-  uint32_t s = secs % 60;
-  if (d > 0)       snprintf(out, cap, "%ud %uh %um", (unsigned)d, (unsigned)h, (unsigned)m);
-  else if (h > 0)  snprintf(out, cap, "%uh%02um", (unsigned)h, (unsigned)m);
-  else if (m > 0)  snprintf(out, cap, "%um%02us", (unsigned)m, (unsigned)s);
-  else             snprintf(out, cap, "%us", (unsigned)s);
 }
 
 // --- Lifecycle ---
@@ -234,6 +229,7 @@ void PositioningApplet::refreshPos() {
 
 void PositioningApplet::rebuild() {
   _orderN = _store.count();
+  if (_orderN > WaypointStore::CAPACITY) _orderN = WaypointStore::CAPACITY;
   for (int i = 0; i < _orderN; i++)
     _order[i] = (uint8_t)(_havePos ? i : _orderN - 1 - i);
   if (!_havePos) return;
@@ -293,9 +289,9 @@ int PositioningApplet::onRender(Canvas& c) {
   return 1000;
 }
 
-
 int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
   int w = c.width();
+  int cy = y;
   int rowH = c.lineHeight(fontBody());
   int capH = c.lineHeight(fontCaption());
   char v[24], buf[32];
@@ -326,7 +322,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
 #else
   snprintf(buf, sizeof(buf), "SATS %d", _app->gpsSatellites());
 #endif
-  c.drawText(fontCaption(), 2, y, buf, DisplayDriver::LIGHT);
+  c.drawText(fontCaption(), 2, cy, buf, DisplayDriver::LIGHT);
 
   char coord[30];
   if (fix)
@@ -334,11 +330,11 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
              (double)_app->gpsLatitude(), (double)_app->gpsLongitude());
   else
     snprintf(coord, sizeof(coord), "--.----,--.----");
-  c.drawText(fontBody(), w, y, coord, DisplayDriver::LIGHT, TextAlign::Right);
-  y += rowH + 1;
+  c.drawText(fontBody(), w, cy, coord, DisplayDriver::LIGHT, TextAlign::Right);
+  cy += rowH + 1;
 
   // --- Sky compass: fills remaining height, 1px margin, right-aligned ---
-  int areaTop = y;
+  int areaTop = cy;
   int areaH = bottom - areaTop;
   int skyR = (areaH - 2) / 2;
   if (skyR < 10) skyR = 10;
@@ -355,23 +351,23 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
     float kmh = _app->gpsSpeedKmh();
     char spd[8];
     snprintf(spd, sizeof(spd), "%d", (int)(kmh + 0.5f));
-    c.drawText(fontNum(), 3, y - 2 , spd, DisplayDriver::LIGHT);
+    c.drawText(fontNum(), 3, cy - 2, spd, DisplayDriver::LIGHT);
     int spdW = c.textWidth(fontNum(), spd);
-    c.drawText(fontBody(), 3 + spdW + 2, y + heroH - c.fontHeight(fontBody()) - 2 ,
+    c.drawText(fontBody(), 3 + spdW + 2, cy + heroH - c.fontHeight(fontBody()) - 2,
                "km/h", DisplayDriver::LIGHT);
   } else {
-    c.drawText(fontBody(), 3, y + heroH/2 - c.fontHeight(fontBody())/2,
+    c.drawText(fontBody(), 3, cy + heroH/2 - c.fontHeight(fontBody())/2,
                "Searching…", DisplayDriver::LIGHT);
   }
-  y += heroH + 1;
+  cy += heroH + 1;
 
   // --- Row 3: Altitude (body, left) ---
   if (fix)
     snprintf(buf, sizeof(buf), "ALTITUDE: %dm", (int)(_app->gpsAltitudeM() + 0.5f));
   else
     snprintf(buf, sizeof(buf), "NO FIX YET...");
-  c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
-  y += capH + 2;
+  c.drawText(fontCaption(), 3, cy, buf, DisplayDriver::LIGHT);
+  cy += capH + 2;
 
   // --- Row 4: Nav (body, left) ---
   auto& nav = navTarget();
@@ -380,8 +376,8 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
     geoFormatDistance(v, sizeof(v), km);
     float brg = geoBearingDeg(_lat, _lon, nav.lat(), nav.lon());
     snprintf(buf, sizeof(buf), "DESTINATION:%s %3.0f°", v, brg);
-    c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
-    y += capH +2 ;
+    c.drawText(fontCaption(), 3, cy, buf, DisplayDriver::LIGHT);
+    cy += capH + 2;
   }
 
   // --- Bottom row: HDOP + TTFF (caption, only when fix) ---
@@ -397,7 +393,7 @@ int PositioningApplet::renderGPS(Canvas& c, int y, int h) {
                (unsigned long)((millis() - sky->start_ms) / 1000));
     else
       snprintf(buf, sizeof(buf), "HDOP %.1f", sky->hdop > 0 ? sky->hdop : 0);
-    c.drawText(fontCaption(), 3, y, buf, DisplayDriver::LIGHT);
+    c.drawText(fontCaption(), 3, cy, buf, DisplayDriver::LIGHT);
   }
 #endif
   return 1000;
@@ -412,7 +408,9 @@ int PositioningApplet::renderWaypoints(Canvas& c, int y, int h) {
     const Font* body = fontBody();
     int rowH = c.lineHeight(body);
     c.drawTextEllipsized(body, 2, y, w - 4, title, DisplayDriver::LIGHT);
-    _actions.draw(c, 0, y + rowH + 2, w, h - rowH - 2);
+    int actionsH = h - rowH - 2;
+    if (actionsH < 0) actionsH = 0;
+    _actions.draw(c, 0, y + rowH + 2, w, actionsH);
     if (_confirming) _confirm.draw(c, 0, y, w, h);
     return _actions.needsAnimation() ? ListMenu::TICK_MS : 1000;
   }
@@ -428,8 +426,11 @@ int PositioningApplet::renderTrail(Canvas& c, int y, int h) {
 int PositioningApplet::renderShare(Canvas& c, int y, int h) {
   int w = c.width();
   if (_picking) {
+    int titleH = c.lineHeight(fontBody());
     c.drawText(fontBody(), 2, y, "Share to...", DisplayDriver::LIGHT);
-    _pick.draw(c, 0, y + c.lineHeight(fontBody()) + 2, w, h - c.lineHeight(fontBody()) - 2);
+    int pickH = h - titleH - 2;
+    if (pickH < 0) pickH = 0;
+    _pick.draw(c, 0, y + titleH + 2, w, pickH);
     return _pick.needsAnimation() ? ListMenu::TICK_MS : 1000;
   }
   _shareList.draw(c, 0, y, w, h);
@@ -575,11 +576,11 @@ bool PositioningApplet::onInput(InputEvent ev) {
             _pick.resetSelection();
           }
           return true;
-        case 2:  // Duration: cycle
-          if (!ls.active()) { ls.cycleDuration(); return true; }
+        case 2:  // Duration: cycle (only when not active)
+          if (!ls.active()) ls.cycleDuration();
           return true;
-        case 3:  // Interval: cycle
-          if (!ls.active()) { ls.cycleInterval(); return true; }
+        case 3:  // Interval: cycle (only when not active)
+          if (!ls.active()) ls.cycleInterval();
           return true;
       }
       return true;
