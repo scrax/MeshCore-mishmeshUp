@@ -6,7 +6,7 @@
 namespace mishmesh {
 
 static const char* const QA_KEY[UiPrefs::SLOT_COUNT] = { "qa_l", "qa_r", "qa_u" };
-static const char* const QA_DEFAULT[UiPrefs::SLOT_COUNT] = { "Contacts", "Messages", "Settings" };
+static const char* const QA_DEFAULT[UiPrefs::SLOT_COUNT] = { "Contacts", "Messages", "Positioning" };
 
 static int clampCal(int pct) { return pct < 50 ? 50 : pct > 150 ? 150 : pct; }
 

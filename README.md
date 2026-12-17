@@ -7,33 +7,39 @@
 <!--p align="center">
   <a href='https://ko-fi.com/W3V222VPDT' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi6.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 </p-->
-This is a fork of [mishmesh](https://github.com/burakcan/MeshCore-mishmesh) that adds
-**mishmeshUP**, to try and test new features added to a standalone user interface. MeshCore's companion
-firmware normally leans on a paired phone for most things; mishmesh
-puts messaging, contacts, and configuration on the device, so the radio is
-useful on its own and the phone is optional. Mishmesh Up adds more features and optimized battery use for max duration.
+**mishmeshUP** is a fork of [mishmesh](https://github.com/burakcan/MeshCore-mishmesh) that adds
+more option on top of it, to try and test new features added to a standalone user interface. 
+MeshCore's companion firmware normally leans on a paired phone for most things; mishmesh
+puts messaging, contacts, and configuration on the device, so the radio is useful on its own and 
+the phone is optional. **mishmeshUp** adds more features and optimized battery use for max duration.
 
-It targets the Seeed Wio Tracker L1 / L1 Pro (128x64 OLED) only for now (my own device).
+It targets only the Seeed Wio Tracker L1 / L1 Pro (128x64 OLED) companion ble for now (for my own device).
 
 The underlying MeshCore firmware is mostly unchanged; see [About MeshCore](#about-meshcore)
 below.
 
-### mishmeshUP features added on top of mishmesh (below)
+### mishmeshUP changes and features added on top of mishmesh:
 
+- **Updated meshcore base to v1.19.0** Updated base meshcore to latest version.
 - **Reorganized UI** The UI had some little changes to make all main features
-  available from the home page and user selectable. By default LEFT opens Contacts,
-  RIGHT opens Messages, DOWN opens shortcuts and UP opens Positioning, SELECT opens
-  the App Menu where we have other apps divided by category; Utility, Games and Settings.
+  available from the home page and user selectable. 
+  By default: 
+    LEFT opens Contacts,
+    RIGHT opens Messages, 
+    DOWN opens shortcuts,
+    UP opens Positioning, 
+    SELECT opens the App Menu where we have the other apps divided by category: Utility, Games and Settings.
   No need to scroll big list of many items, most functions are grouped in their tabbed app.
 - **Positioning** - GPS, Waipoints, Trail Rec, LiveShare tabs. User can see
-  coordinates, save a waypoint, share it's location with selected nodes or group,
+  coordinates, save a waypoint, share location with selected node or group,
   navigate to a node or a waypoint, save trail, all from a direct home shortcut 
   (up key) user selectable.
 - **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
   and other traffic infos in one place with data and charts, sonar tab to ping a rpt
   and hear an audio feedback.
-- **Radio data and setting** - Battery, airtime TX/RX, noise floor, RSSI and SNR
-  and other traffic infos in one place with data and charts.
+- **Games** - Added more games (until space permits). Tetris, Snake, Space Invaders.
+- **BLE and USB companion with same build** - The ble companon also support usb connection, 
+  no need for two different firmware
 - **Batttery optimizations** - RX powersaver from EasySkyMesh, RX boost toggle
   exposed in Ui, auto TX delay based on signal power and network traffic.
 - **Layout and UI clean up** - reduced clutter in menu list moved about in settings
