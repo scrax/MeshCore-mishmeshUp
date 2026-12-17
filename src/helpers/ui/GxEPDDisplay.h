@@ -60,7 +60,6 @@ public:
   // [mishmesh] narrowest logical canvas the widget set still lays out in
   static const int MIN_LOGICAL_WIDTH = 100;
 private:
-
   GxEPD2_BW<EINK_DISPLAY_MODEL, EINK_DISPLAY_MODEL::HEIGHT> display;
   float scale_x  = EINK_SCALE_X;   // [mishmesh] mutable: see setUiScale()
   float scale_y  = EINK_SCALE_Y;
@@ -80,8 +79,15 @@ private:
   uint16_t _curr_color;
   CRC32 display_crc;
   int last_display_crc_value = 0;
-  int _cycles_before_full_refresh;
-  int max_partial_refresh = EINK_MAX_PARTIAL_REFRESH; // so this can be changed by an option after
+  bool _force_full_refresh = false;
+  int _partial_refresh_count = 0;
+  int _max_partial_refresh = 0;
+  void (*_busy_hook)() = NULL;
+
+  static void busyCallback(const void* self) {
+    ((const GxEPDDisplay*)self)->_busy_hook();
+    delay(1);  // same as GxEPD2 does without a callback
+  }
 
   // [mishmesh] Scale both edges, then subtract. Scaling w/h independently of x/y
   // truncates twice, so abutting rects leave 1px seams on the panel.
@@ -102,7 +108,9 @@ public:
 
   bool isOn() override { return _isOn; }
   bool isEink() override { return true; }
-  void forceFullRefresh() override { _cycles_before_full_refresh = 0; };
+  void forceFullRefresh() override { _force_full_refresh = true; }
+  void turnOn(int max_partial) override;
+  void setBusyHook(void (*hook)()) override { _busy_hook = hook; }
   void resetPartialRefreshCounter() { _cycles_before_full_refresh = max_partial_refresh; };
   // [mishmesh] window_bkg is GxEPD_WHITE here; see DisplayDriver::hasLightBackground
   bool hasLightBackground() const override { return true; }
@@ -110,14 +118,16 @@ public:
   void setUiScale(int mult) override;
   bool supportsOrientation() const override { return true; }
   void setDisplayRotation(int quarters) override;
-  // [/mishmesh]
-  // [mishmesh] a panel refresh blocks for hundreds of ms; hand GxEPD2's busy
+  //  a panel refresh blocks for hundreds of ms; hand GxEPD2's busy
   // callback through so the UI can keep sampling buttons meanwhile.
   void setBusyPoll(void (*cb)(const void*), const void* ctx) override;
   void setRetainImageWhenOff(bool retain) override { _retain_when_off = retain; }
   // [/mishmesh]
   void turnOn() override;
-  void turnOff() override;
+  void turnOff(bool blank) override;
+  void turnOff() override { turnOff(false); }
+  virtual void blankScreen();
+  virtual void setMaxPartialRefresh(int count) {_max_partial_refresh = count; }
   void clear() override;
   void startFrame(ColorVal bkg = UIColor::window_bkg) override;
   void setTextSize(int sz) override;
@@ -127,6 +137,7 @@ public:
   void fillRect(int x, int y, int w, int h) override;
   void drawRect(int x, int y, int w, int h) override;
   void drawXbm(int x, int y, const uint8_t* bits, int w, int h) override;
+  void drawSleepIcon();
   uint16_t getTextWidth(const char* str) override;
   void endFrame() override;
   void refreshFull() override;   // [mishmesh]

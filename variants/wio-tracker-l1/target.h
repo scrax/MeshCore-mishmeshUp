@@ -15,6 +15,7 @@
     #include <helpers/ui/SH1106Display.h>
   #endif
   #include <helpers/ui/MomentaryButton.h>
+//  #include <UITask.h>
 #endif
 #include <helpers/sensors/EnvironmentSensorManager.h>
 
@@ -23,11 +24,13 @@ extern WRAPPER_CLASS radio_driver;
 extern AutoDiscoverRTCClock rtc_clock;
 extern EnvironmentSensorManager sensors;
 #ifdef DISPLAY_CLASS
+  class UITask;
   extern DISPLAY_CLASS display;
   extern MomentaryButton user_btn;
   extern MomentaryButton joystick_left;
   extern MomentaryButton joystick_right;
   extern MomentaryButton back_btn;
+  extern UITask ui_task;
 #endif
 
 bool radio_init();

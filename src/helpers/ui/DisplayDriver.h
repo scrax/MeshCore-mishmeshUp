@@ -58,8 +58,11 @@ public:
   // turnOff() and to keep flushing frames while off. No-op elsewhere.
   virtual void setRetainImageWhenOff(bool retain) { (void)retain; }
   // [/mishmesh]
+  virtual void setBusyHook(void (*hook)()) {} // eink: hook is called repeatedly while waiting for panel refresh
   virtual void turnOn() = 0;
+  virtual void turnOn(int max_partial) { turnOn(); }
   virtual void turnOff() = 0;
+  virtual void turnOff(bool blank) { turnOff(); }
   virtual void clear() = 0;
   virtual void startFrame(ColorVal bkg = UIColor::window_bkg) = 0;
   virtual void setTextSize(int sz) = 0;

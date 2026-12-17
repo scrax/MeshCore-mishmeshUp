@@ -16,8 +16,9 @@
 #include <helpers/BaseSerialInterface.h>
 #include <Arduino.h>
 
-#include "../AbstractUITask.h"
-#include "../NodePrefs.h"
+#include <helpers/ui/AbstractUITask.h>
+#include "target.h"
+#include <helpers/CompanionNodePrefs.h>
 #include "../MyMesh.h"            // the_mesh, MyMesh::ui* hooks, ContactInfo
 
 #include <mishmesh/core/AppletHost.h>
@@ -236,7 +237,9 @@ public:
 #endif
   }
 
-  void begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs);
+  void begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs,
+             MultiSerialInterface* interface, MyMesh* mesh, uint32_t ble_pin,
+             const char* fw_version, const char* fw_build_date);
   void finishOnboardingToHome();   // called by onboardingDone callback
   void makeRoomForContacts();      // called by contactsSaveHook, before a contacts save
 

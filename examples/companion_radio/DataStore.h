@@ -3,7 +3,7 @@
 #include <helpers/IdentityStore.h>
 #include <helpers/ContactInfo.h>
 #include <helpers/ChannelDetails.h>
-#include "NodePrefs.h"
+#include <helpers/CompanionNodePrefs.h>
 
 class DataStoreHost {
 public:
@@ -54,6 +54,7 @@ public:
   bool loadMessages(uint8_t* buf, size_t cap, size_t& outLen);
   bool saveMessages(const uint8_t* buf, size_t len);
   // Returns the best FS for message log storage: secondary (QSPI) if present, else primary.
+  // FILESYSTEM* extraFs() { return _fsExtra ? _fsExtra : _fs; }
   FILESYSTEM* extraFs() { return _fsExtra ? _fsExtra : _fs; }
   // [/mishmesh]
 

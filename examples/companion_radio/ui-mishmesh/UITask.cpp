@@ -217,7 +217,9 @@ void UITask::drawBootSplash(DisplayDriver* disp) {
                 MISHMESH_LOGO, MISHMESH_LOGO_W, MISHMESH_LOGO_H);
 }
 
-void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs) {
+void UITask::begin(DisplayDriver* display, SensorManager* sensors, NodePrefs* node_prefs,
+   MultiSerialInterface* /*interface*/, MyMesh* /*mesh*/, uint32_t /*ble_pin*/,
+   const char* /*fw_version*/, const char* /*fw_build_date*/) {
   _display = display;
   _sensors = sensors;
   _node_prefs = node_prefs;
